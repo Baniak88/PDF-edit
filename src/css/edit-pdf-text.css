@@ -2590,3 +2590,63 @@
   accent-color: var(--ecaccent);
   background: #fff;
 }
+
+/* Prosty pasek: jeden tryb edycji i dwa podpisane przyciski dodawania. */
+#text-editor-app #tools [data-tool='edit'] {
+  display: none;
+}
+#text-editor-app #tools {
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 4px;
+}
+#text-editor-app #tools > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+#text-editor-app #tools > button.on {
+  background: var(--ecaccent);
+  color: #fff;
+}
+#text-editor-app.adding-text #page,
+#text-editor-app.adding-text #overlay * {
+  cursor: text !important;
+}
+#text-editor-app [data-placeholder] {
+  position: relative;
+}
+#text-editor-app [data-placeholder]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: #8a91a3;
+  pointer-events: none;
+}
+#text-editor-app .move-grip {
+  left: -40px;
+  top: calc(50% - 14px);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--ecaccent);
+  color: #fff;
+  z-index: 3;
+}
+#text-editor-app .move-grip:hover {
+  background: #4338ca;
+}
+#text-editor-app #moreFormat {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: center;
+}
+#text-editor-app #moreFormat[aria-expanded='true'] .ph {
+  transform: rotate(180deg);
+}

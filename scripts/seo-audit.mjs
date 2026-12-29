@@ -144,7 +144,9 @@ function auditHtml(file, knownSlugs) {
         BASE_PATH && (href === BASE_PATH || href.startsWith(`${BASE_PATH}/`))
           ? href.slice(BASE_PATH.length)
           : href
-      ).replace(/\/$/, '');
+      )
+        .replace(/\/$/, '')
+        .replace(/\.html$/, '');
       if (clean === '') continue;
       const seg = clean.slice(1);
       if (seg.includes('/')) continue;

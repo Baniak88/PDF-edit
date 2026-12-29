@@ -482,7 +482,7 @@ export function setupFormatDock(): void {
       const b = mkBtn(`dfrow${opt.value === current ? ' on' : ''}`, opt.value);
       b.style.fontFamily = `"${opt.value.replace(/"/g, '')}", sans-serif`;
       const name = document.createElement('span');
-      name.textContent = opt.value;
+      name.textContent = opt.text;
       const chk = ph('ph-check');
       chk.classList.add('dfchk');
       b.append(name, chk);

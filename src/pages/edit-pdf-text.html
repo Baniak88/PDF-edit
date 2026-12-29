@@ -493,7 +493,7 @@
             title="Export (⌘S)"
             data-i18n-title="tools:editPdfText.tipExportS"
           >
-            <i class="ph ph-export"></i
+            <i class="ph ph-download-simple"></i
             ><span data-i18n="tools:editPdfText.export">Export</span>
           </button>
           <button
@@ -567,6 +567,16 @@
             <i class="ph ph-textbox"></i
             ><span data-i18n="tools:editPdfText.addText">Add Text</span>
           </button>
+          <button
+            id="addImage"
+            title="Add an image"
+            data-i18n-title="tools:editPdfText.tipAddAnImage"
+          >
+            <i class="ph ph-image"></i
+            ><span data-i18n="tools:editPdfText.tipAddAnImage"
+              >Add an image</span
+            >
+          </button>
         </div>
         <input id="imgFile" type="file" accept="image/*" hidden />
         <div class="tgroup viewopts" hidden>
@@ -604,14 +614,6 @@
             data-i18n-title="tools:editPdfText.tipFindAndReplace"
           >
             <i class="ph ph-magnifying-glass"></i>
-          </button>
-          <button
-            id="addImage"
-            class="btn icon"
-            title="Add an image"
-            data-i18n-title="tools:editPdfText.tipAddAnImage"
-          >
-            <i class="ph ph-image"></i>
           </button>
           <button
             id="copyText"
@@ -999,19 +1001,6 @@
               data-i18n-title="tools:editPdfText.tipFontSize"
             />
           </div>
-          <div class="row">
-            <button
-              id="sysFonts"
-              class="btn grow"
-              title="List fonts installed on this device (Chromium)"
-              data-i18n-title="tools:editPdfText.tipListFontsInstalledOnThisDeviceChromium"
-            >
-              <i class="ph ph-download-simple"></i
-              ><span data-i18n="tools:editPdfText.systemFonts"
-                >System fonts</span
-              >
-            </button>
-          </div>
           <h3 class="sect" data-i18n="tools:editPdfText.color">Color</h3>
           <div class="row swatchrow">
             <div class="swatches" id="fSwatches"></div>
@@ -1103,170 +1092,188 @@
               <i class="ph ph-text-subscript"></i>
             </button>
           </div>
-          <h3 class="sect" data-i18n="tools:editPdfText.lists">Lists</h3>
-          <div class="row">
-            <div class="segmented small" id="fList">
+          <button id="moreFormat" class="btn grow" aria-expanded="false">
+            <i class="ph ph-caret-down"></i><span>More options</span>
+          </button>
+          <div id="advFormat" hidden>
+            <div class="row">
               <button
-                data-l="bullet"
-                title="Toggle bulleted item"
-                data-i18n-title="tools:editPdfText.tipToggleBulletedItem"
+                id="sysFonts"
+                class="btn grow"
+                title="List fonts installed on this device (Chromium)"
+                data-i18n-title="tools:editPdfText.tipListFontsInstalledOnThisDeviceChromium"
               >
-                <i class="ph ph-list-bullets"></i>
-              </button>
-              <button
-                data-l="number"
-                title="Toggle numbered item"
-                data-i18n-title="tools:editPdfText.tipToggleNumberedItem"
-              >
-                <i class="ph ph-list-numbers"></i>
-              </button>
-            </div>
-            <select
-              id="fMarkerStyle"
-              title="Numbered-list marker style"
-              data-i18n-title="tools:editPdfText.tipNumberedListMarkerStyle"
-            >
-              <option value="1">1. 2. 3.</option>
-              <option value="a">a. b. c.</option>
-              <option value="A">A. B. C.</option>
-              <option value="i">i. ii. iii.</option>
-              <option value="I">I. II. III.</option>
-            </select>
-            <div class="segmented small" id="fLevel">
-              <button
-                data-lv="-1"
-                title="Decrease list indent (⇧Tab)"
-                data-i18n-title="tools:editPdfText.tipDecreaseListIndentTab"
-              >
-                <i class="ph ph-text-outdent"></i>
-              </button>
-              <button
-                data-lv="1"
-                title="Increase list indent (Tab)"
-                data-i18n-title="tools:editPdfText.tipIncreaseListIndentTab"
-              >
-                <i class="ph ph-text-indent"></i>
+                <i class="ph ph-download-simple"></i
+                ><span data-i18n="tools:editPdfText.systemFonts"
+                  >System fonts</span
+                >
               </button>
             </div>
-          </div>
-          <h3 class="sect" data-i18n="tools:editPdfText.outline">Outline</h3>
-          <div class="row">
-            <input
-              id="fStrokeColor"
-              type="color"
-              value="#000000"
-              title="Text outline color"
-              data-i18n-title="tools:editPdfText.tipTextOutlineColor"
-            />
-            <input
-              id="fStrokeW"
-              type="number"
-              min="0"
-              max="20"
-              step="0.1"
-              class="num"
-              title="Outline width (0 = none)"
-              data-i18n-title="tools:editPdfText.tipOutlineWidth0None"
-            />
-          </div>
-          <h3 class="sect" data-i18n="tools:editPdfText.spacing">Spacing</h3>
-          <label class="field"
-            >Line Spacing
-            <input
-              id="fLine"
-              type="number"
-              min="0.6"
-              max="4"
-              step="0.05"
-              class="num"
-          /></label>
-          <label class="field"
-            >Paragraph Spacing
-            <input
-              id="fPara"
-              type="number"
-              min="0"
-              max="200"
-              step="1"
-              class="num"
-          /></label>
-          <label class="field"
-            >Character Spacing
-            <input
-              id="fChar"
-              type="number"
-              min="-3"
-              max="30"
-              step="0.1"
-              class="num"
-          /></label>
-          <label class="field"
-            >Word Spacing
-            <input
-              id="fWordSp"
-              type="number"
-              min="-10"
-              max="100"
-              step="0.5"
-              class="num"
-          /></label>
-          <label class="field"
-            >Horizontal Scale %
-            <input
-              id="fHScale"
-              type="number"
-              min="10"
-              max="400"
-              step="1"
-              class="num"
-          /></label>
-          <label class="field"
-            >First-line Indent
-            <input
-              id="fFirstInd"
-              type="number"
-              min="0"
-              max="300"
-              step="1"
-              class="num"
-          /></label>
-          <label class="field"
-            >Hanging Indent
-            <input
-              id="fHangInd"
-              type="number"
-              min="0"
-              max="300"
-              step="1"
-              class="num"
-          /></label>
-          <h3 class="sect" data-i18n="tools:editPdfText.direction">
-            Direction
-          </h3>
-          <div class="row">
-            <div class="segmented small grow" id="fDir">
-              <button
-                data-d="0"
-                title="From content"
-                data-i18n="tools:editPdfText.dirAuto"
-                data-i18n-title="tools:editPdfText.tipFromContent"
+            <h3 class="sect" data-i18n="tools:editPdfText.lists">Lists</h3>
+            <div class="row">
+              <div class="segmented small" id="fList">
+                <button
+                  data-l="bullet"
+                  title="Toggle bulleted item"
+                  data-i18n-title="tools:editPdfText.tipToggleBulletedItem"
+                >
+                  <i class="ph ph-list-bullets"></i>
+                </button>
+                <button
+                  data-l="number"
+                  title="Toggle numbered item"
+                  data-i18n-title="tools:editPdfText.tipToggleNumberedItem"
+                >
+                  <i class="ph ph-list-numbers"></i>
+                </button>
+              </div>
+              <select
+                id="fMarkerStyle"
+                title="Numbered-list marker style"
+                data-i18n-title="tools:editPdfText.tipNumberedListMarkerStyle"
               >
-                Auto
-              </button>
-              <button
-                data-d="1"
-                title="Left to right"
-                data-i18n-title="tools:editPdfText.tipLeftToRight"
-              >
-                LTR
-              </button>
-              <button
-                data-d="2"
-                title="Right to left"
-                data-i18n-title="tools:editPdfText.tipRightToLeft"
-              >
-                RTL
-              </button>
+                <option value="1">1. 2. 3.</option>
+                <option value="a">a. b. c.</option>
+                <option value="A">A. B. C.</option>
+                <option value="i">i. ii. iii.</option>
+                <option value="I">I. II. III.</option>
+              </select>
+              <div class="segmented small" id="fLevel">
+                <button
+                  data-lv="-1"
+                  title="Decrease list indent (⇧Tab)"
+                  data-i18n-title="tools:editPdfText.tipDecreaseListIndentTab"
+                >
+                  <i class="ph ph-text-outdent"></i>
+                </button>
+                <button
+                  data-lv="1"
+                  title="Increase list indent (Tab)"
+                  data-i18n-title="tools:editPdfText.tipIncreaseListIndentTab"
+                >
+                  <i class="ph ph-text-indent"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="sect" data-i18n="tools:editPdfText.outline">Outline</h3>
+            <div class="row">
+              <input
+                id="fStrokeColor"
+                type="color"
+                value="#000000"
+                title="Text outline color"
+                data-i18n-title="tools:editPdfText.tipTextOutlineColor"
+              />
+              <input
+                id="fStrokeW"
+                type="number"
+                min="0"
+                max="20"
+                step="0.1"
+                class="num"
+                title="Outline width (0 = none)"
+                data-i18n-title="tools:editPdfText.tipOutlineWidth0None"
+              />
+            </div>
+            <h3 class="sect" data-i18n="tools:editPdfText.spacing">Spacing</h3>
+            <label class="field"
+              >Line Spacing
+              <input
+                id="fLine"
+                type="number"
+                min="0.6"
+                max="4"
+                step="0.05"
+                class="num"
+            /></label>
+            <label class="field"
+              >Paragraph Spacing
+              <input
+                id="fPara"
+                type="number"
+                min="0"
+                max="200"
+                step="1"
+                class="num"
+            /></label>
+            <label class="field"
+              >Character Spacing
+              <input
+                id="fChar"
+                type="number"
+                min="-3"
+                max="30"
+                step="0.1"
+                class="num"
+            /></label>
+            <label class="field"
+              >Word Spacing
+              <input
+                id="fWordSp"
+                type="number"
+                min="-10"
+                max="100"
+                step="0.5"
+                class="num"
+            /></label>
+            <label class="field"
+              >Horizontal Scale %
+              <input
+                id="fHScale"
+                type="number"
+                min="10"
+                max="400"
+                step="1"
+                class="num"
+            /></label>
+            <label class="field"
+              >First-line Indent
+              <input
+                id="fFirstInd"
+                type="number"
+                min="0"
+                max="300"
+                step="1"
+                class="num"
+            /></label>
+            <label class="field"
+              >Hanging Indent
+              <input
+                id="fHangInd"
+                type="number"
+                min="0"
+                max="300"
+                step="1"
+                class="num"
+            /></label>
+            <h3 class="sect" data-i18n="tools:editPdfText.direction">
+              Direction
+            </h3>
+            <div class="row">
+              <div class="segmented small grow" id="fDir">
+                <button
+                  data-d="0"
+                  title="From content"
+                  data-i18n="tools:editPdfText.dirAuto"
+                  data-i18n-title="tools:editPdfText.tipFromContent"
+                >
+                  Auto
+                </button>
+                <button
+                  data-d="1"
+                  title="Left to right"
+                  data-i18n-title="tools:editPdfText.tipLeftToRight"
+                >
+                  LTR
+                </button>
+                <button
+                  data-d="2"
+                  title="Right to left"
+                  data-i18n-title="tools:editPdfText.tipRightToLeft"
+                >
+                  RTL
+                </button>
+              </div>
             </div>
           </div>
           <div class="row" id="pStrokeRow" hidden>

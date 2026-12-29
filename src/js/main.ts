@@ -325,7 +325,10 @@ const init = async () => {
   if (dom.toolGrid) {
     dom.toolGrid.textContent = '';
 
-    let collapsedCategories: string[] = [];
+    // A first visit shows the everyday tools; the rest opens on demand.
+    let collapsedCategories: string[] = categories
+      .slice(1)
+      .map((category) => category.name);
     try {
       const stored = getStoredItem('collapsedCategories');
       if (stored) collapsedCategories = JSON.parse(stored);

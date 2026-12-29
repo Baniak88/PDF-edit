@@ -3422,6 +3422,13 @@ function drawOverlay() {
         });
         chrome.appendChild(st);
       }
+      if (state.editing.para) {
+        const grip = document.createElement('div');
+        grip.className = 'edit-move move-grip';
+        grip.title = tr('Drag to move');
+        grip.innerHTML = '<i class="ph ph-arrows-out-cardinal"></i>';
+        chrome.appendChild(grip);
+      }
       if (blk) {
         ov.appendChild(chrome);
         return;
@@ -4139,7 +4146,8 @@ function openEditor(spec, caret) {
     ed.appendChild(
       runSpan(
         {
-          text: '',
+          // Browsers drop an empty span on the first keystroke, style and all.
+          text: '\u200B',
           family: g.seedFamily || 'Helvetica',
           size: g.size,
           rgba: cssHexToRgba($('fColor').value || '#000000'),
@@ -4181,13 +4189,24 @@ function openEditor(spec, caret) {
   if (state.editing.pristine) wrap.classList.add('pristine');
   else if (spec.para) renderPage();
   ed.focus({ preventScroll: true });
-  placeCaret(ed, caret?.x, caret?.y);
+  if (spec.newGeom) {
+    const text = ed.firstChild.firstChild;
+    window.getSelection().collapse(text, text.length);
+  } else placeCaret(ed, caret?.x, caret?.y);
   resetEditHistory(state.editing);
   const refocus = () => {
     if (state.editing?.editable === ed && document.activeElement !== ed)
       ed.focus({ preventScroll: true });
   };
   setTimeout(refocus, 0);
+  if (spec.newGeom) {
+    ed.dataset.placeholder = tr('Type here');
+    const onInput = (ev) => {
+      if (!ev.isComposing) settleNewTextBox();
+    };
+    ed.addEventListener('input', onInput);
+    ed.addEventListener('compositionend', () => setTimeout(settleNewTextBox));
+  }
   wrap.addEventListener('mouseup', () => setTimeout(refocus, 0));
   if ($('spellLang').value) ed.lang = $('spellLang').value;
   ed.addEventListener('keydown', (e) => {
@@ -5861,8 +5880,61 @@ function beginEdit(para, caret) {
   openEditor({ para }, caret);
 }
 function beginNewTextBox(x, yTop, size, caret, width) {
+  const pageW = P().pageWidth;
+  const left = Math.max(0, Math.min(x, pageW - 80));
   const w = Number.isFinite(width) && width >= 30 ? width : 300;
-  openEditor({ newGeom: { x, yTop, width: w, size } }, caret);
+  openEditor(
+    {
+      newGeom: {
+        x: left,
+        yTop,
+        width: Math.min(w, pageW - left - 12),
+        size,
+        seedFamily: pageTextStyle()?.family,
+      },
+    },
+    caret
+  );
+  // One click adds one box; the next click must edit, not add another.
+  activateTool('edit');
+}
+
+/** Family and size most of the page's text uses, so new text blends in. */
+function pageTextStyle() {
+  const weight = new Map();
+  for (const p of state.paragraphs) {
+    if (!p.editable || p.invisible) continue;
+    for (const r of p.runs) {
+      const size = Math.round(r.size * 2) / 2;
+      const key = `${r.family}|${size}`;
+      const was = weight.get(key) || { family: r.family, size, n: 0 };
+      was.n += (r.text || '').length;
+      weight.set(key, was);
+    }
+  }
+  return [...weight.values()].sort((a, b) => b.n - a.n)[0] || null;
+}
+
+/** Where a click puts new text: centred on the pointer, in the page's size. */
+function newTextBoxAt(px, py, caret) {
+  const size = Math.min(24, Math.max(8, pageTextStyle()?.size || 12));
+  beginNewTextBox(px, py + size * 0.7, size, caret);
+}
+
+/**
+ * Turns a new box into a normal paragraph at its first character, so it is
+ * drawn, moved, deleted and undone exactly like text that was already there.
+ */
+function settleNewTextBox() {
+  const e = state.editing;
+  if (!e?.newGeom || e.newGeom.replaces != null) return;
+  if (!e.editable.textContent.replace(/\u200B/g, '').trim()) return;
+  endEdit(true);
+  const para = state.selection?.kind === 'para' && state.selection.para;
+  if (!para) return;
+  openEditor({ para });
+  const ed = state.editing.editable;
+  if (state.editing.locked) lockedCaretSet(ed, ed.textContent.length);
 }
 
 function runSpan(run, srcIndex) {
@@ -6381,15 +6453,14 @@ function runsDiffer(a, b) {
 
 function cascadeParagraphGrowth(updated, prevBottom, prev) {
   if (!updated?.box || !(prevBottom > -1e29)) return;
-  // Box heights wobble with font metrics; only a moved last line is real growth.
-  const lastLine = (p) => p?.lines?.[p.lines.length - 1]?.y;
-  const from = lastLine(prev);
-  const to = lastLine(updated);
-  const delta =
-    Number.isFinite(from) && Number.isFinite(to)
-      ? from - to
-      : prevBottom - (updated.box.top - updated.box.h);
-  if (!(Math.abs(delta) > 0.5)) return;
+  // Only added or removed lines count: a new font alone shifts metrics a little.
+  if (
+    prev?.lines &&
+    updated.lines &&
+    prev.lines.length === updated.lines.length
+  )
+    return;
+  const bottom = updated.box.top - updated.box.h;
   const L = updated.box.x;
   const R = updated.box.x + updated.box.w;
   const span = Math.max(1, R - L);
@@ -6405,6 +6476,12 @@ function cascadeParagraphGrowth(updated, prevBottom, prev) {
     if (overlap < 0.35 * Math.min(span, Math.max(1, r - l))) continue;
     movers.push(q);
   }
+  if (!movers.length) return;
+  // Leave the layout alone unless the text would run into what is below it.
+  const gapBefore = prevBottom - Math.max(...movers.map((q) => q.box.top));
+  const gapNow = bottom - Math.max(...movers.map((q) => q.box.top));
+  const delta = Math.max(0, Math.min(gapBefore, 2) - gapNow);
+  if (!(delta > 0.5)) return;
   for (const q of movers) {
     if (P().moveParagraph(q.id, 0, -delta)) {
       const moved = {
@@ -7778,6 +7855,8 @@ function stagePointHandlers() {
   canvas.addEventListener('mousedown', (e) => {
     if (state.editing) return;
     const { px, py } = toPage(e);
+    if (state.tool === 'addText' && hitTestParagraphStrong(px, py))
+      activateTool('edit');
     if (state.tool === 'addText') {
       drag = {
         mode: 'newbox',
@@ -8234,7 +8313,13 @@ function stagePointHandlers() {
         const w = x1 - x0;
         const d0 = drag;
         drag = null;
-        beginNewTextBox(x0, yTop, 14, { x: d0.clientX, y: d0.clientY }, w);
+        beginNewTextBox(
+          x0,
+          yTop,
+          Math.min(24, Math.max(8, pageTextStyle()?.size || 12)),
+          { x: d0.clientX, y: d0.clientY },
+          w
+        );
         return;
       } else if (drag.mode === 'marquee') {
         drag.el?.remove();
@@ -8336,7 +8421,7 @@ function stagePointHandlers() {
       drag.el?.remove();
       const d0 = drag;
       drag = null;
-      beginNewTextBox(d0.startPx, d0.startPy, 14, {
+      newTextBoxAt(d0.startPx, d0.startPy, {
         x: d0.clientX,
         y: d0.clientY,
       });
@@ -9462,8 +9547,10 @@ function updateChrome() {
       ['', 'Text', 'Path', 'Image', 'Shading', 'Group'][state.selection.type] ||
       'Object';
     info = t + ' object';
-  } else if (state.editing?.newGeom) {
-    info = tr('New text box');
+  } else if (state.tool === 'addText') {
+    info = tr('Click where the text should go');
+  } else if (has && !state.editing && !state.selection) {
+    info = tr('Click any text to change it');
   }
   $('info').textContent = info;
   syncInspector();
@@ -9580,6 +9667,25 @@ function syncInspector() {
   for (const b of $('fDir').children)
     b.classList.toggle('on', parseInt(b.dataset.d) === (fmt.dir || 0));
 }
+// Fonts that ship with the app, so they work everywhere and embed in the PDF.
+// The names people know go with the metric-identical families really used.
+const BUILT_IN_FONTS = [
+  ['Arial', 'Liberation Sans'],
+  ['Times New Roman', 'Liberation Serif'],
+  ['Courier New', 'Liberation Mono'],
+  ['Calibri', 'Carlito'],
+  ['Cambria', 'Caladea'],
+];
+
+function builtInFontGroup() {
+  const group = document.createElement('optgroup');
+  group.label = tr('Always available');
+  group.append(
+    ...BUILT_IN_FONTS.map(([label, value]) => new Option(label, value))
+  );
+  return group;
+}
+
 function setSelectValue(sel, val) {
   if (![...sel.options].some((o) => o.value === val)) {
     const o = document.createElement('option');
@@ -9591,12 +9697,17 @@ function setSelectValue(sel, val) {
 
 const STYLE_KEYS = { b: 'bold', i: 'italic', u: 'underline' };
 
-function setTool(tool) {
-  endEdit(true);
+function activateTool(tool) {
   state.tool = tool;
-  state.selection = null;
   for (const b of document.querySelectorAll('[data-tool]'))
     b.classList.toggle('on', b.dataset.tool === tool);
+  $('text-editor-app').classList.toggle('adding-text', tool === 'addText');
+}
+
+function setTool(tool) {
+  endEdit(true);
+  activateTool(tool);
+  state.selection = null;
   drawOverlay();
   updateChrome();
 }
@@ -9840,25 +9951,7 @@ function setOnSaved(fn) {
 }
 
 function wireUI() {
-  const fams = [
-    'Helvetica',
-    'Arial',
-    'Times New Roman',
-    'Georgia',
-    'Courier New',
-    'Verdana',
-    'Trebuchet MS',
-    'Tahoma',
-    'Garamond',
-    'Palatino',
-  ];
-  $('fFamily').append(
-    ...fams.map((f) => {
-      const o = document.createElement('option');
-      o.value = o.textContent = f;
-      return o;
-    })
-  );
+  $('fFamily').append(builtInFontGroup());
 
   const swatches = [
     '#000000',
@@ -9924,7 +10017,13 @@ function wireUI() {
   $('zoomOut').addEventListener('click', () => setZoom(state.zoom / 1.25));
   $('zoomFit').addEventListener('click', () => fitZoom());
   for (const b of document.querySelectorAll('[data-tool]')) {
-    b.addEventListener('click', () => setTool(b.dataset.tool));
+    b.addEventListener('click', () =>
+      setTool(
+        b.dataset.tool === 'addText' && state.tool === 'addText'
+          ? 'edit'
+          : b.dataset.tool
+      )
+    );
   }
   $('editScope').addEventListener('change', () => {
     state.editScope = $('editScope').value;
@@ -10083,6 +10182,12 @@ function wireUI() {
         s.size = Math.max(1, Math.round((parseFloat(s.size) + step) * 2) / 2);
       })
     );
+  $('moreFormat').querySelector('span').textContent = tr('More options');
+  $('moreFormat').addEventListener('click', () => {
+    const open = $('advFormat').hidden;
+    $('advFormat').hidden = !open;
+    $('moreFormat').setAttribute('aria-expanded', String(open));
+  });
   $('qBold').addEventListener('click', () => toggleStyle('bold'));
   $('qItalic').addEventListener('click', () => toggleStyle('italic'));
   $('dupe').addEventListener('click', () => {
@@ -10141,21 +10246,17 @@ function wireUI() {
     );
   });
   $('sysFonts').addEventListener('click', () => loadSystemFonts(false));
-  if (!new URLSearchParams(location.search).get('noauto'))
-    loadSystemFonts(true);
+  // Never ask for font access unprompted; reuse it once it was granted.
+  navigator.permissions
+    ?.query({ name: 'local-fonts' })
+    .then((p) => p.state === 'granted' && loadSystemFonts(true))
+    .catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker
       .register('sw.js', { updateViaCache: 'none' })
       .then((reg) => reg.update().catch(() => {}))
       .catch(() => {});
   }
-  window.addEventListener(
-    'pointerdown',
-    () => {
-      if (!PdfEngine.localFonts.size) loadSystemFonts(true);
-    },
-    { once: true }
-  );
   for (const b of $('fList').children)
     b.addEventListener('click', () => toggleListPrefix(b.dataset.l));
   for (const b of $('alignTools').children)
@@ -10611,6 +10712,10 @@ async function loadSystemFonts(silent = false) {
   }
   try {
     const fonts = await window.queryLocalFonts();
+    if (!fonts.length) {
+      if (!silent) toast(tr('No system fonts available.'));
+      return;
+    }
     for (const f of fonts) {
       const b = /bold|black|heavy|semi ?bold|extra ?bold/i.test(f.style);
       const i = /italic|oblique/i.test(f.style);
@@ -10636,13 +10741,10 @@ async function loadSystemFonts(silent = false) {
     const sel = $('fFamily');
     const cur = sel.value;
     const fams = [...localFontMeta.keys()].sort();
-    sel.replaceChildren(
-      ...fams.map((f) => {
-        const o = document.createElement('option');
-        o.value = o.textContent = f;
-        return o;
-      })
-    );
+    const own = document.createElement('optgroup');
+    own.label = tr('On this device');
+    own.append(...fams.map((f) => new Option(f, f)));
+    sel.replaceChildren(builtInFontGroup(), own);
     setSelectValue(sel, cur);
     if (!silent) toast(fams.length + ' system font families available');
   } catch (err) {

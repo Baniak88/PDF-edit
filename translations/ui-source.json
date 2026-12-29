@@ -381,10 +381,9 @@
   },
   "Add a text box": {
     "files": [
-      "logic/edit-pdf-text-dock.ts",
-      "logic/edit-pdf-text-page.ts"
+      "logic/edit-pdf-text-dock.ts"
     ],
-    "fileCount": 2
+    "fileCount": 1
   },
   "Add an RFC 3161 document timestamp": {
     "files": [

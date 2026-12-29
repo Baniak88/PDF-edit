@@ -4,27 +4,6 @@ const baseCategories = [
     name: 'Popular Tools',
     tools: [
       {
-        href: import.meta.env.BASE_URL + 'edit-pdf-text.html',
-        name: 'Edit PDF Text',
-        icon: 'ph-cursor-text',
-        subtitle:
-          'Click any paragraph and edit it in place with live reflow, fonts, and styling.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'pdf-workflow.html',
-        name: 'PDF Workflow Builder',
-        icon: 'ph-tree-structure',
-        subtitle:
-          'Build custom PDF processing pipelines with a visual node editor.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'pdf-multi-tool.html',
-        name: 'PDF Multi Tool',
-        icon: 'ph-pencil-ruler',
-        subtitle:
-          'Merge, Split, Organize, Delete, Rotate, Add Blank Pages, Extract and Duplicate in a unified interface.',
-      },
-      {
         href: import.meta.env.BASE_URL + 'merge-pdf.html',
         name: 'Merge PDF',
         icon: 'ph-browsers',
@@ -43,11 +22,16 @@ const baseCategories = [
         subtitle: 'Reduce the file size of your PDF.',
       },
       {
-        href: import.meta.env.BASE_URL + 'edit-pdf.html',
-        name: 'PDF Editor',
-        icon: 'ph-pencil-simple',
-        subtitle:
-          'Annotate, highlight, redact, comment, add shapes/images, search, and view PDFs.',
+        href: import.meta.env.BASE_URL + 'pdf-to-word.html',
+        name: 'PDF to Word',
+        icon: 'ph-microsoft-word-logo',
+        subtitle: 'Convert PDF files to editable Word documents.',
+      },
+      {
+        href: import.meta.env.BASE_URL + 'word-to-pdf.html',
+        name: 'Word to PDF',
+        icon: 'ph-microsoft-word-logo',
+        subtitle: 'Convert Word documents (DOCX, DOC, ODT) to PDF.',
       },
       {
         href: import.meta.env.BASE_URL + 'jpg-to-pdf.html',
@@ -60,24 +44,6 @@ const baseCategories = [
         name: 'Sign PDF',
         icon: 'ph-pen-nib',
         subtitle: 'Draw, type, or upload your signature.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'crop-pdf.html',
-        name: 'Crop PDF',
-        icon: 'ph-crop',
-        subtitle: 'Trim the margins of every page in your PDF.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'extract-pages.html',
-        name: 'Extract Pages',
-        icon: 'ph-squares-four',
-        subtitle: 'Save a selection of pages as new files.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'organize-pdf.html',
-        name: 'Duplicate & Organize',
-        icon: 'ph-files',
-        subtitle: 'Duplicate, reorder, and delete pages.',
       },
       {
         href: import.meta.env.BASE_URL + 'delete-pages.html',
@@ -595,6 +561,13 @@ const baseCategories = [
         name: 'PDF Multi Tool',
         icon: 'ph-pencil-ruler',
         subtitle: 'Full-featured PDF editor with page management.',
+      },
+      {
+        href: import.meta.env.BASE_URL + 'pdf-workflow.html',
+        name: 'PDF Workflow Builder',
+        icon: 'ph-tree-structure',
+        subtitle:
+          'Build custom PDF processing pipelines with a visual node editor.',
       },
       {
         href: import.meta.env.BASE_URL + 'pdf-layers.html',

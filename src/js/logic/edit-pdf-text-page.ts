@@ -297,31 +297,6 @@ interface EditorAppModule {
   saveFile: () => Promise<void>;
 }
 
-function relocateAddText() {
-  const addTextBtn = document.querySelector<HTMLButtonElement>(
-    '#tools [data-tool="addText"]'
-  );
-  const editBtn = document.querySelector<HTMLButtonElement>(
-    '#tools [data-tool="edit"]'
-  );
-  const findBtn = document.getElementById('find');
-  if (!addTextBtn || !editBtn || !findBtn?.parentElement) return;
-  addTextBtn.replaceChildren();
-  const icon = document.createElement('i');
-  icon.className = 'ph ph-text-t';
-  addTextBtn.appendChild(icon);
-  addTextBtn.classList.add('btn', 'icon');
-  addTextBtn.title = trText('Add a text box');
-  findBtn.parentElement.insertBefore(addTextBtn, findBtn);
-  const sync = () =>
-    addTextBtn.classList.toggle('on', !editBtn.classList.contains('on'));
-  new MutationObserver(sync).observe(editBtn, {
-    attributes: true,
-    attributeFilter: ['class'],
-  });
-  sync();
-}
-
 function setupDocPanel() {
   const btn = document.getElementById('docInfoBtn');
   const app = document.getElementById('text-editor-app');
@@ -625,7 +600,6 @@ async function launchEditor(file: File) {
           }
         );
       });
-      relocateAddText();
       showHistoryButtons();
       setupDocPanel();
       setupEditMenu();

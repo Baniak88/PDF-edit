@@ -10,6 +10,20 @@ import { needsFontEmbedding } from '../utils/freetext-script';
 import { substituteFontBytes } from './substitute-fonts.js';
 
 const RUN_SIZE = 60;
+
+// The built-in PDF fonts cover Western European text only. Anything beyond that
+// (Polish letters, for one) has to go through an embedded look-alike.
+const BUILT_IN = [
+  [/^(helvetica|arial)(-|mt|$)/i, 'Liberation Sans'],
+  [/^times(-| ?new ?roman|$)/i, 'Liberation Serif'],
+  [/^courier(-| ?new|$)/i, 'Liberation Mono'],
+];
+
+export function embeddableFamily(family, text) {
+  const name = family || '';
+  if (![...(text || '')].some((c) => c.codePointAt(0) > 0x7e)) return name;
+  return BUILT_IN.find(([re]) => re.test(name))?.[1] ?? name;
+}
 const FMT_SIZE = 36;
 
 export const OBJ = {
@@ -905,7 +919,7 @@ export class PdfEngine {
     runs.forEach((r, i) => {
       const b = arr + i * RUN_SIZE;
       const tp = this._allocStr(r.text);
-      const fp = this._allocStr(r.family || '');
+      const fp = this._allocStr(embeddableFamily(r.family, r.text));
       strs.push(tp, fp);
       M.HEAPU32[(b + 0) >> 2] = tp;
       M.HEAPU32[(b + 4) >> 2] = fp;

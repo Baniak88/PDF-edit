@@ -53,8 +53,8 @@
     "subtitle": "Zmniejsz rozmiar pliku PDF."
   },
   "pdfEditor": {
-    "name": "Edytor PDF",
-    "subtitle": "Dodawaj adnotacje, zakreślaj, redaguj, komentuj, dodawaj kształty/obrazy, wyszukuj i przeglądaj PDF."
+    "name": "Komentarze i zakreślenia",
+    "subtitle": "Zakreślaj, komentuj, rysuj i zamazuj fragmenty PDF."
   },
   "jpgToPdf": {
     "name": "JPG na PDF",
@@ -1154,8 +1154,8 @@
     "faqPrivacyAnswer": "Zdecydowanie tak! Całe przetwarzanie odbywa się w Twojej przeglądarce. Twoje pliki nigdy nie opuszczają Twojego urządzenia, co zapewnia całkowitą prywatność."
   },
   "editPdfText": {
-    "name": "Edytuj tekst PDF",
-    "subtitle": "Kliknij dowolny akapit i edytuj go na miejscu z automatycznym przepływem tekstu, czcionkami i formatowaniem.",
+    "name": "Edytuj PDF",
+    "subtitle": "Popraw lub usuń tekst, dopisz własny, wstaw obraz.",
     "saved": "Pomyślnie zapisano PDF! ({{size}} KB)",
     "failedToLoad": "Nie udało się wczytać edytora tekstu PDF.",
     "loadingFonts": "Wczytywanie czcionek...",
@@ -1171,7 +1171,7 @@
     "relatedOrganizeName": "Organizuj PDF",
     "relatedOrganize": "Zmieniaj kolejność stron i zarządzaj nimi",
     "open": "Otwórz",
-    "export": "Eksportuj",
+    "export": "Pobierz PDF",
     "filterAll": "Wszystko",
     "filterText": "Tekst",
     "filterImages": "Obrazy",
