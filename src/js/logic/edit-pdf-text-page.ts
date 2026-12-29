@@ -621,6 +621,7 @@ async function launchEditor(file: File) {
         );
       });
       relocateAddText();
+      showHistoryButtons();
       setupDocPanel();
       setupEditMenu();
       setupZoomMenu();
@@ -684,7 +685,7 @@ function attachSteppers() {
   }
 }
 
-function showMobileHistory() {
+function showHistoryButtons() {
   const undo = document.getElementById('undo');
   const redo = document.getElementById('redo');
   const host = document.getElementById('save')?.parentElement;
@@ -768,7 +769,6 @@ function initializePage() {
       toggleInspector.classList.remove('on');
       setupFormatDock();
       setupFindSheet();
-      showMobileHistory();
     }
   }
 
@@ -888,6 +888,8 @@ function initializePage() {
   const stage = document.getElementById('stage');
   const pageWrap = document.getElementById('pageWrap');
   if (stage && pageWrap) {
+    // The whole column of pages scales during a gesture, not just the live one.
+    const zoomTarget = () => document.getElementById('pages') ?? pageWrap;
     let commitTimer = 0;
     let gestureScale = 1;
     let active = false;
@@ -896,11 +898,11 @@ function initializePage() {
     const beginGesture = (clientX: number, clientY: number) => {
       active = true;
       gestureScale = 1;
-      const wrapRect = pageWrap.getBoundingClientRect();
+      const wrapRect = zoomTarget().getBoundingClientRect();
       focusX = clientX - wrapRect.left;
       focusY = clientY - wrapRect.top;
-      pageWrap.style.transformOrigin = `${focusX}px ${focusY}px`;
-      pageWrap.style.willChange = 'transform';
+      zoomTarget().style.transformOrigin = `${focusX}px ${focusY}px`;
+      zoomTarget().style.willChange = 'transform';
     };
     const commitGesture = () => {
       active = false;
@@ -911,8 +913,8 @@ function initializePage() {
       const applied = target / startZoom;
       const preLeft = stage.scrollLeft;
       const preTop = stage.scrollTop;
-      pageWrap.style.transform = '';
-      pageWrap.style.willChange = '';
+      zoomTarget().style.transform = '';
+      zoomTarget().style.willChange = '';
       mod.setZoom(target);
       stage.scrollLeft = preLeft + focusX * (applied - 1);
       stage.scrollTop = preTop + focusY * (applied - 1);
@@ -928,7 +930,7 @@ function initializePage() {
         else window.clearTimeout(commitTimer);
         gestureScale *= 1 - e.deltaY * 0.01;
         gestureScale = Math.max(0.1, Math.min(10, gestureScale));
-        pageWrap.style.transform = `scale(${gestureScale})`;
+        zoomTarget().style.transform = `scale(${gestureScale})`;
         commitTimer = window.setTimeout(commitGesture, 150);
       },
       { passive: false }
@@ -962,7 +964,7 @@ function initializePage() {
         const [a, b] = [e.touches[0], e.touches[1]];
         const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
         gestureScale = Math.max(0.1, Math.min(10, pinchBase * (d / pinchD0)));
-        pageWrap.style.transform = `scale(${gestureScale})`;
+        zoomTarget().style.transform = `scale(${gestureScale})`;
       },
       { passive: false }
     );

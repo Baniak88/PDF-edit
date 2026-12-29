@@ -58,7 +58,7 @@ function resetState() {
     viewerContainer.style.aspectRatio = '';
   }
 
-  const isFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const isFullWidth = getStoredItem('fullWidthMode') === 'true';
   if (toolUploader && !isFullWidth) {
     toolUploader.classList.remove('max-w-6xl');
     toolUploader.classList.add('max-w-2xl');
@@ -79,7 +79,7 @@ function updateFileList() {
   fileListDiv.innerHTML = '';
 
   // Expand container width for viewer if NOT in full width mode (default to true if not set)
-  const isFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const isFullWidth = getStoredItem('fullWidthMode') === 'true';
   if (toolUploader && !isFullWidth) {
     toolUploader.classList.remove('max-w-2xl');
     toolUploader.classList.add('max-w-6xl');

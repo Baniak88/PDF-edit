@@ -1043,7 +1043,7 @@ const init = async () => {
   ) as HTMLInputElement;
   const toolInterface = document.getElementById('tool-interface');
 
-  const savedFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const savedFullWidth = getStoredItem('fullWidthMode') === 'true';
   if (fullWidthToggle) {
     fullWidthToggle.checked = savedFullWidth;
     applyFullWidthMode(savedFullWidth);

@@ -1,12 +1,12 @@
 #text-editor-app {
-  --ecbg: #111827;
-  --ecpanel: #2a2a2a;
-  --ecpanel2: #383838;
-  --ecline: #444444;
-  --ectext: #f3f4f6;
-  --ecmuted: #9ca3af;
-  --ecaccent: #6366f1;
-  --ecstage: #383838;
+  --ecbg: #ffffff;
+  --ecpanel: #ffffff;
+  --ecpanel2: #f3f4f9;
+  --ecline: #e0e3ec;
+  --ectext: #1b2030;
+  --ecmuted: #646b7e;
+  --ecaccent: #4f46e5;
+  --ecstage: #eceef4;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -50,7 +50,7 @@
   user-select: none;
 }
 #text-editor-app .btn:hover {
-  background: #444444;
+  background: #e6e8f1;
 }
 #text-editor-app .btn:disabled {
   opacity: 0.4;
@@ -208,7 +208,7 @@
 
 #text-editor-app #pageWrap {
   position: relative;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 24px rgba(27, 32, 48, 0.18);
 }
 #text-editor-app #page {
   display: block;
@@ -583,8 +583,8 @@
 }
 #text-editor-app #toast {
   border: 1px solid var(--ecline);
-  background: rgba(17, 24, 39, 0.92);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 24px rgba(27, 32, 48, 0.18);
 }
 
 #text-editor-app #main {
@@ -599,10 +599,10 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: rgba(31, 41, 55, 0.94);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--ecline);
   border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(27, 32, 48, 0.18);
   z-index: 5;
   backdrop-filter: blur(6px);
 }
@@ -768,10 +768,10 @@
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
-  background: rgba(31, 41, 55, 0.94);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--ecline);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(27, 32, 48, 0.18);
   z-index: 5;
   backdrop-filter: blur(6px);
 }
@@ -1009,13 +1009,13 @@
   bottom: 14px;
   z-index: 6;
   padding: 6px 12px;
-  background: rgba(31, 41, 55, 0.94);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--ecline);
   border-radius: 8px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ectext);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(27, 32, 48, 0.18);
   opacity: 0;
   transition: opacity 150ms ease;
   pointer-events: none;
@@ -1043,7 +1043,7 @@
   cursor: pointer;
 }
 #text-editor-app .toolright button[data-tool]:hover {
-  background: #444444;
+  background: #e6e8f1;
 }
 #text-editor-app .toolright button[data-tool].on {
   background: var(--ecaccent);
@@ -1059,7 +1059,7 @@
   background: var(--ecpanel);
   border: 1px solid var(--ecline);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 32px rgba(27, 32, 48, 0.18);
 }
 #text-editor-app #docPanel h3 {
   margin: 0 0 10px;
@@ -1098,7 +1098,7 @@
   background: #262f3f;
   border: 1px solid var(--ecline);
   border-radius: 12px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 40px rgba(27, 32, 48, 0.18);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1166,10 +1166,10 @@
   right: 12px;
   bottom: 12px;
   z-index: 6;
-  background: rgba(31, 41, 55, 0.94);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--ecline);
   border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(27, 32, 48, 0.18);
 }
 #text-editor-app #docModalOverlay {
   position: absolute;
@@ -1189,7 +1189,7 @@
   background: var(--ecpanel);
   border: 1px solid var(--ecline);
   border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 64px rgba(27, 32, 48, 0.18);
 }
 #text-editor-app .docmodal-head {
   display: flex;
@@ -1285,7 +1285,7 @@
   line-height: 1;
 }
 #text-editor-app .stepbtn:hover {
-  background: #444444;
+  background: #e6e8f1;
   color: var(--ectext);
 }
 #text-editor-app .stepper:has(.num:disabled) .stepbtn {
@@ -1427,7 +1427,7 @@
     border-bottom: 1px solid var(--ecline);
     z-index: 25;
     background: var(--ecpanel);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 30px rgba(27, 32, 48, 0.18);
   }
   #contextbar {
     left: 50% !important;
@@ -1528,7 +1528,7 @@
     border-radius: 16px 16px 0 0;
     background: #2a2a2a;
     background: var(--ecpanel, #2a2a2a);
-    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 -12px 30px rgba(27, 32, 48, 0.18);
     z-index: 27;
     padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
   }
@@ -1788,8 +1788,8 @@
 #text-editor-app #pageWrap {
   margin: auto;
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 18px 44px -12px rgba(0, 0, 0, 0.6);
+    0 1px 2px rgba(27, 32, 48, 0.18),
+    0 18px 44px -12px rgba(27, 32, 48, 0.18);
   outline: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -1925,7 +1925,7 @@
     border: none;
     border-top: 1px solid var(--ecline);
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 -12px 30px rgba(27, 32, 48, 0.18);
     overflow: visible;
     z-index: 26;
   }
@@ -2124,7 +2124,7 @@
     background: #fff;
     border: none;
     margin-top: -9px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 6px rgba(27, 32, 48, 0.18);
   }
   #text-editor-app .dfield input[type='range']::-moz-range-track {
     height: 4px;
@@ -2237,7 +2237,7 @@
     max-height: 70%;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 -16px 40px rgba(27, 32, 48, 0.18);
   }
   #text-editor-app .dsheet.open {
     transform: translateY(calc(-1 * var(--eckb, 0px)));
@@ -2359,5 +2359,186 @@
     text-align: left;
     text-wrap: pretty;
     z-index: 55;
+  }
+}
+
+/* ==== Wygląd edytora: jasny, spokojny, ramki dopiero pod kursorem ==== */
+#text-editor-app {
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+#text-editor-app #toolbar {
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ecline);
+}
+#text-editor-app #toolbar .btn,
+#text-editor-app #viewbar .btn {
+  height: 36px;
+  border-color: transparent;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+#text-editor-app #toolbar .btn:hover:not(:disabled),
+#text-editor-app #viewbar .btn:hover:not(:disabled) {
+  background: var(--ecpanel2);
+}
+#text-editor-app #toolbar .btn.icon {
+  width: 36px;
+}
+#text-editor-app #toolbar .btn:focus-visible,
+#text-editor-app #viewbar .btn:focus-visible {
+  outline: 2px solid var(--ecaccent);
+  outline-offset: 1px;
+}
+#text-editor-app #toolbar .btn.on,
+#text-editor-app .toolright button[data-tool].on {
+  background: #e8e9fd;
+  color: var(--ecaccent);
+}
+#text-editor-app #toolbar #save {
+  order: 10;
+  padding: 0 18px;
+  background: var(--ecaccent);
+  color: #fff;
+  font-weight: 600;
+}
+#text-editor-app #toolbar #save:hover:not(:disabled) {
+  background: #4338ca;
+}
+#text-editor-app #toolbar .btn.dirty::after {
+  background: #fbbf24;
+}
+#text-editor-app #main::before {
+  display: none;
+}
+#text-editor-app #stage {
+  padding: 20px 24px 72px;
+  overscroll-behavior: contain;
+}
+#text-editor-app #pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin: 0 auto;
+}
+#text-editor-app .pgslot {
+  position: relative;
+  flex: none;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgb(27 32 48 / 0.06),
+    0 8px 24px -10px rgb(27 32 48 / 0.28);
+}
+#text-editor-app .pgslot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: text;
+}
+#text-editor-app #pages #pageWrap {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  outline: 0;
+  box-shadow: none;
+}
+#text-editor-app .para-box {
+  border: 0;
+  border-radius: 3px;
+  transition:
+    box-shadow 0.12s,
+    background-color 0.12s;
+}
+#text-editor-app .para-box:hover {
+  background: rgb(79 70 229 / 0.05);
+  outline: 1px solid rgb(79 70 229 / 0.45);
+  outline-offset: 3px;
+}
+#text-editor-app .editor > [contenteditable] {
+  outline: none;
+  caret-color: var(--ecaccent);
+}
+#text-editor-app .edit-chrome {
+  border-radius: 3px;
+  outline: 1.5px solid var(--ecaccent);
+  outline-offset: 4px;
+}
+#text-editor-app .edit-move:hover {
+  background: none;
+}
+/* Uchwyt obrotu pokazuje się dopiero przy ramce, żeby nie zasłaniał tekstu. */
+#text-editor-app .edit-chrome .rot-handle,
+#text-editor-app .edit-chrome .rot-stem {
+  opacity: 0;
+  transition: opacity 0.15s 0.3s;
+}
+#text-editor-app .edit-chrome:hover .rot-handle,
+#text-editor-app .edit-chrome:hover .rot-stem {
+  opacity: 1;
+  transition-delay: 0s;
+}
+#text-editor-app .edit-chrome .para-handle {
+  width: 8px;
+  height: 18px;
+  margin-top: -4px;
+  border-radius: 4px;
+}
+#text-editor-app .edit-chrome .para-handle[data-ewrap='w'] {
+  margin-left: -4px;
+}
+#text-editor-app .edit-chrome .para-handle[data-ewrap='e'] {
+  margin-left: 6px;
+}
+#text-editor-app #contextbar {
+  top: auto;
+  bottom: 14px;
+  padding: 5px;
+  border-radius: 13px;
+  box-shadow: 0 10px 30px -8px rgb(27 32 48 / 0.35);
+}
+#text-editor-app #contextbar .btn {
+  border-color: transparent;
+  background: transparent;
+}
+#text-editor-app #contextbar .btn:hover {
+  background: var(--ecpanel2);
+}
+#text-editor-app #inspector {
+  border-left: 1px solid var(--ecline);
+}
+#text-editor-app #inspector h2,
+#text-editor-app .sect {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ecmuted);
+}
+#text-editor-app .segmented button.on,
+#text-editor-app .toggles button.on {
+  background: #e8e9fd;
+  color: var(--ecaccent);
+}
+#text-editor-app #toast {
+  background: #1b2030;
+  color: #fff;
+}
+@media (max-width: 768px) {
+  #text-editor-app #stage {
+    padding: 12px 10px 24px;
+  }
+  #text-editor-app #toolbar #save {
+    order: 4;
+    padding: 0;
+  }
+  #text-editor-app .dchip.on,
+  #text-editor-app .dscopebtn.on,
+  #text-editor-app .dnavbtn.dgo {
+    color: #fff;
   }
 }

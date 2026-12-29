@@ -13,6 +13,7 @@ window.addEventListener('unhandledrejection', (e) => {
     'UNHANDLED: ' +
     ((e.reason && (e.reason.stack || e.reason.message)) || e.reason);
 });
+import { tr } from './messages.js';
 import { PdfEngine, OBJ } from './core.js';
 import { applyTagSurgery } from './tagsurgery.js';
 import { pageHasPatternFill, protectPatternArtwork } from './shadingsurgery.js';
@@ -183,7 +184,7 @@ const engineReady = new Promise((resolve) => {
   try {
     state.engine = await PdfEngine.create();
   } catch (e) {
-    toast('Failed to load the WASM engine: ' + e.message);
+    toast(tr('Failed to load the WASM engine: ') + e.message);
     engineReadyResolve(false);
     return;
   }
@@ -3007,8 +3008,205 @@ async function runE2E() {
   document.title = ok ? 'E2E-GREEN' : 'E2E-FAIL';
 }
 
+// ---------------------------------------------------------------------------
+// Continuous page view: every page has a slot in #pages. The active page's slot
+// hosts #pageWrap (the live editor); the others show a cached bitmap.
+const pages = {
+  root: null,
+  slots: [],
+  active: -1,
+  io: null,
+  timer: 0,
+  settle: 0,
+};
+const pageCanvasScale = () => state.zoom * devicePixelRatio;
+
+function setupPages() {
+  const stage = $('stage');
+  const wrap = $('pageWrap');
+  if (!pages.root) {
+    pages.root = document.createElement('div');
+    pages.root.id = 'pages';
+    stage.appendChild(pages.root);
+    wirePages(stage);
+  }
+  stage.appendChild(wrap);
+  pages.io?.disconnect();
+  pages.root.textContent = '';
+  pages.active = -1;
+  pages.io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        const slot = pages.slots[+en.target.dataset.page];
+        if (!slot || slot.el !== en.target) continue;
+        slot.near = en.isIntersecting;
+        if (!slot.near) dropStatic(slot);
+      }
+      requestStatics();
+    },
+    { root: stage, rootMargin: '150% 0px' }
+  );
+  pages.slots = P()
+    .pageSizes()
+    .map((size, i) => {
+      const el = document.createElement('div');
+      el.className = 'pgslot';
+      el.dataset.page = i;
+      pages.root.appendChild(el);
+      pages.io.observe(el);
+      return { el, size, canvas: null, scale: 0, near: false };
+    });
+  layoutPages();
+  stage.scrollTop = 0;
+}
+
+function layoutPages() {
+  for (const { el, size } of pages.slots) {
+    el.style.width = size.w * state.zoom + 'px';
+    el.style.height = size.h * state.zoom + 'px';
+  }
+}
+
+function dropStatic(slot) {
+  slot.canvas?.remove();
+  slot.canvas = null;
+  slot.scale = 0;
+}
+
+function invalidateStatics() {
+  for (const slot of pages.slots) slot.scale = 0;
+  requestStatics();
+}
+
+function requestStatics() {
+  if (pages.timer) return;
+  pages.timer = setTimeout(() => {
+    pages.timer = 0;
+    if (!P()?.doc) return;
+    const want = pageCanvasScale();
+    const pending = pages.slots.filter(
+      (s, i) => s.near && i !== pages.active && s.scale !== want
+    );
+    if (!pending.length) return;
+    const mid = $('stage').scrollTop + $('stage').clientHeight / 2;
+    const dist = (s) => Math.abs(s.el.offsetTop + s.el.offsetHeight / 2 - mid);
+    pending.sort((a, b) => dist(a) - dist(b));
+    const slot = pending[0];
+    const img = P().renderOtherPage(pages.slots.indexOf(slot), want);
+    slot.scale = want;
+    if (img) {
+      const cv = slot.canvas || document.createElement('canvas');
+      cv.width = img.width;
+      cv.height = img.height;
+      cv.getContext('2d').putImageData(
+        new ImageData(img.data, img.width, img.height),
+        0,
+        0
+      );
+      if (!slot.canvas) slot.el.prepend(cv);
+      slot.canvas = cv;
+    }
+    requestStatics();
+  }, 16);
+}
+
+// Keep the outgoing page's pixels so switching pages never flashes.
+function freezeActivePage() {
+  const slot = pages.slots[pages.active];
+  const src = $('page');
+  if (!slot || !src.width || P().pageIndex !== pages.active) return;
+  const cv = document.createElement('canvas');
+  cv.width = src.width;
+  cv.height = src.height;
+  cv.getContext('2d').drawImage(src, 0, 0);
+  dropStatic(slot);
+  slot.el.prepend(cv);
+  slot.canvas = cv;
+  slot.scale = pageCanvasScale();
+}
+
+function scrollToPage(i) {
+  const slot = pages.slots[i];
+  if (slot) $('stage').scrollTop = Math.max(0, slot.el.offsetTop - 20);
+}
+
+// Moves the live page into the slot of the engine's current page.
+function syncPages() {
+  const i = P().pageIndex;
+  const slot = pages.slots[i];
+  if (!slot || pages.active === i) return;
+  pages.active = i;
+  slot.el.appendChild($('pageWrap'));
+  requestStatics();
+}
+
+function pageAtViewCentre() {
+  const stage = $('stage');
+  const mid = stage.scrollTop + stage.clientHeight / 2;
+  const i = pages.slots.findIndex(
+    ({ el }) => el.offsetTop + el.offsetHeight + 10 >= mid
+  );
+  return i < 0 ? pages.slots.length - 1 : i;
+}
+
+function wirePages(stage) {
+  const busy = () =>
+    state.editing ||
+    (state.selection && state.selection.kind !== 'para') ||
+    !P()?.doc;
+  stage.addEventListener(
+    'scroll',
+    () => {
+      if (!P()?.doc) return;
+      const seen = pageAtViewCentre();
+      if (seen >= 0)
+        $('pageLabel').textContent = `${seen + 1} / ${pages.slots.length}`;
+      clearTimeout(pages.settle);
+      pages.settle = setTimeout(() => {
+        const i = pageAtViewCentre();
+        if (!busy() && i >= 0 && i !== P().pageIndex)
+          goToPage(i, { scroll: false });
+      }, 140);
+    },
+    { passive: true }
+  );
+  const otherSlot = (e) => {
+    const el = e.target.closest?.('.pgslot');
+    if (!el) return -1;
+    const i = +el.dataset.page;
+    return i === P()?.pageIndex ? -1 : i;
+  };
+  stage.addEventListener('mousemove', (e) => {
+    if (e.buttons || busy()) return;
+    const i = otherSlot(e);
+    if (i >= 0) goToPage(i, { scroll: false });
+  });
+  stage.addEventListener(
+    'mousedown',
+    (e) => {
+      const i = otherSlot(e);
+      if (i < 0 || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      goToPage(i, { scroll: false, sync: true });
+      document.elementFromPoint(e.clientX, e.clientY)?.dispatchEvent(
+        new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          shiftKey: e.shiftKey,
+          detail: e.detail,
+        })
+      );
+    },
+    true
+  );
+}
+
 function renderPage() {
   const eng = P();
+  syncPages();
   let hide =
     state.editing?.para && !state.editing.pristine
       ? eng.paragraphObjects(state.editing.para.id)
@@ -3029,6 +3227,7 @@ function renderPage() {
   if (canvas.style.height !== cssH) canvas.style.height = cssH;
   const ctx = canvas.getContext('2d');
   ctx.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+  if (pages.slots[pages.active]) dropStatic(pages.slots[pages.active]);
   const overlay = $('overlay');
   if (overlay.style.width !== cssW) overlay.style.width = cssW;
   if (overlay.style.height !== cssH) overlay.style.height = cssH;
@@ -3232,7 +3431,7 @@ function drawOverlay() {
       }
       const rh = document.createElement('div');
       rh.className = 'obj-handle rot-handle';
-      rh.title = 'Drag to rotate';
+      rh.title = tr('Drag to rotate');
       rh.style.left = w / 2 - 5 + 'px';
       rh.style.top = '-24px';
       chrome.appendChild(rh);
@@ -3314,7 +3513,7 @@ function drawOverlay() {
     }
     const rh = document.createElement('div');
     rh.className = 'obj-handle rot-handle';
-    rh.title = 'Drag to rotate';
+    rh.title = tr('Drag to rotate');
     rh.style.left = r.x + r.w / 2 - 5 + 'px';
     rh.style.top = r.y - 24 + 'px';
     ov.appendChild(rh);
@@ -3352,7 +3551,7 @@ function drawOverlay() {
     }
     const rh = document.createElement('div');
     rh.className = 'obj-handle rot-handle';
-    rh.title = 'Drag to rotate';
+    rh.title = tr('Drag to rotate');
     rh.style.left = pl.w / 2 - 5 + 'px';
     rh.style.top = '-24px';
     chrome.appendChild(rh);
@@ -3454,7 +3653,105 @@ function snapshotPrefersIncremental() {
   const size = P()._originalBytes?.length || 0;
   return size > 0 && size <= INCREMENTAL_SNAPSHOT_LIMIT;
 }
+// Undo/redo inside an open paragraph editor. Steps are grouped by word or by a
+// short pause; once they run out, undo falls through to the document history.
+const EDIT_STEP_PAUSE = 700;
+
+function editState(es) {
+  const ed = es.editable;
+  if (es.locked) {
+    const runs = parseEditor(ed, es.para.runs);
+    return { runs, caret: lockedCaretGet(ed), sig: JSON.stringify(runs) };
+  }
+  const sel = window.getSelection();
+  let caret = -1;
+  if (sel.rangeCount && ed.contains(sel.focusNode)) {
+    const r = document.createRange();
+    r.selectNodeContents(ed);
+    r.setEnd(sel.focusNode, sel.focusOffset);
+    caret = r.toString().length;
+  }
+  return { html: ed.innerHTML, caret, sig: ed.innerHTML };
+}
+
+function resetEditHistory(es) {
+  es.hist = { items: [editState(es)], i: 0, t: 0 };
+}
+
+function recordEditState(es) {
+  const h = es.hist;
+  if (!h) return;
+  const cur = editState(es);
+  const top = h.items[h.i];
+  if (cur.sig === top.sig) return;
+  const now = performance.now();
+  const text = (s) => (s.runs ? s.runs.map((r) => r.text).join('') : s.html);
+  const len = text(cur).length;
+  const dir = Math.sign(len - text(top).length);
+  const typedSpace = cur.runs
+    ? /\s/.test(text(cur)[cur.caret - 1] || '')
+    : /(\s|&nbsp;)$/.test(es.editable.textContent);
+  const merge =
+    h.i > 0 &&
+    h.i === h.items.length - 1 &&
+    now - h.t < EDIT_STEP_PAUSE &&
+    dir !== 0 &&
+    dir === h.dir &&
+    !h.boundary;
+  if (merge) h.items[h.i] = cur;
+  else {
+    h.items.length = h.i + 1;
+    h.items.push(cur);
+    h.i++;
+  }
+  h.t = now;
+  h.dir = dir;
+  h.boundary = dir > 0 && typedSpace;
+  $('undo').disabled = false;
+  $('redo').disabled = !state.redo.length;
+}
+
+function stepEditHistory(es, dir) {
+  const h = es.hist;
+  if (!h) return false;
+  recordEditState(es);
+  const item = h.items[h.i + dir];
+  if (!item) return false;
+  const { caret } = item;
+  h.i += dir;
+  h.t = 0;
+  unpristine();
+  const ed = es.editable;
+  ed.focus({ preventScroll: true });
+  if (es.locked) {
+    const pv = P().previewParagraph(
+      es.para.id,
+      runsToInput(item.runs),
+      es.para.format
+    );
+    if (pv?.lines.length) paintPreview(es, item.runs, pv, null, caret);
+  } else {
+    ed.innerHTML = item.html;
+    const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+    let left = Math.max(0, caret);
+    let node = walker.nextNode();
+    while (node && left > node.length) {
+      left -= node.length;
+      node = walker.nextNode();
+    }
+    if (node) window.getSelection().collapse(node, left);
+    drawOverlay();
+  }
+  updateChrome();
+  return true;
+}
+
 function restore(from, to) {
+  if (state.editing) {
+    if (stepEditHistory(state.editing, from === state.undo ? -1 : 1)) return;
+    if (!from.length) return;
+    endEdit(true);
+  }
   if (window.__undoTrace)
     (window.__ledger ||= []).push(
       `restore:${from === state.undo ? 'undo' : 'redo'}@${from.length}${from.length ? (from[from.length - 1].engine ? ':eng:' + (from[from.length - 1].label || '') : ':bytes') : ''}`
@@ -3483,7 +3780,7 @@ function restore(from, to) {
     if (!ok) {
       const depth = P().historyDepth();
       if ((undoing ? depth.undo : depth.redo) > 0) from.push(snap);
-      toast('Nothing to ' + (undoing ? 'undo' : 'redo'));
+      toast(tr(undoing ? 'Nothing to undo' : 'Nothing to redo'));
       updateChrome();
       return;
     }
@@ -3503,9 +3800,10 @@ function restore(from, to) {
   try {
     P().reopen(snap.bytes, snap.page);
     state.docEpoch++;
+    invalidateStatics();
   } catch (err) {
     from.push(snap);
-    toast('Undo failed: ' + err.message);
+    toast(tr('Undo failed: ') + err.message);
     return;
   }
   if (cur) to.push({ bytes: cur, page: curPage, epoch: state.docEpoch });
@@ -3873,8 +4171,9 @@ function openEditor(spec, caret) {
   };
   if (state.editing.pristine) wrap.classList.add('pristine');
   else if (spec.para) renderPage();
-  ed.focus();
+  ed.focus({ preventScroll: true });
   placeCaret(ed, caret?.x, caret?.y);
+  resetEditHistory(state.editing);
   const refocus = () => {
     if (state.editing?.editable === ed && document.activeElement !== ed)
       ed.focus({ preventScroll: true });
@@ -3966,6 +4265,17 @@ function openEditor(spec, caret) {
         return;
       }
     }
+    if (
+      (e.key === 'Home' || e.key === 'End') &&
+      state.editing?.locked &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      lockedLineEdge(ed, e.key === 'End', e.shiftKey)
+    ) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape') {
       clearTextSelection();
       e.preventDefault();
@@ -3997,6 +4307,9 @@ function openEditor(spec, caret) {
     }
   });
   ed.addEventListener('beforeinput', (e) => {
+    const h = state.editing?.hist;
+    if (h && state.editing.locked && !e.inputType.startsWith('history'))
+      h.items[h.i].caret = lockedCaretGet(ed);
     if (e.inputType !== 'historyUndo' && e.inputType !== 'historyRedo')
       unpristine();
     if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
@@ -4059,6 +4372,7 @@ function openEditor(spec, caret) {
       schedulePreview();
       return;
     }
+    recordEditState(es);
     if (es.singleLine && es.para) {
       if (ed.querySelector('div,br') || ed.textContent.includes('\n')) {
         es.singleLine = false;
@@ -5092,6 +5406,37 @@ function lockedCaretSet(ed, target) {
   sel.addRange(r);
 }
 
+// Lines are built from positioned spans, so the browser's own Home/End stop at
+// the nearest word. Move to the real edge of the visual line instead.
+function lockedLineEdge(ed, toEnd, extend) {
+  const sel = window.getSelection();
+  let line = sel.focusNode;
+  if (!line || !ed.contains(line)) return false;
+  if (line === ed) line = ed.children[Math.max(0, sel.focusOffset - 1)];
+  while (line && line.parentNode !== ed) line = line.parentNode;
+  if (!line) return false;
+  const texts = [];
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  if (!texts.length) return false;
+  let node = texts[0];
+  let offset = 0;
+  if (toEnd) {
+    const softWrap = line.nextElementSibling && line.dataset.nl !== '1';
+    let k = texts.length - 1;
+    offset = texts[k].length;
+    if (softWrap) {
+      const trimmed = (t) => t.textContent.replace(/[\s\u200B]+$/, '').length;
+      while (k > 0 && !trimmed(texts[k])) k--;
+      offset = trimmed(texts[k]);
+    }
+    node = texts[k];
+  }
+  if (extend) sel.extend(node, offset);
+  else sel.collapse(node, offset);
+  return true;
+}
+
 function lockedSelSet(ed, start, end) {
   const a = lockedLocate(ed, start),
     b = lockedLocate(ed, end);
@@ -5145,24 +5490,34 @@ function schedulePreview() {
       es2.para.format
     );
     if (!pv || !pv.lines.length) return;
-    inPreviewPass = true;
-    try {
-      const hadFocus =
-        ed === document.activeElement || ed.contains(document.activeElement);
-      const selR = lockedSelRange(ed);
-      const caret = lockedCaretGet(ed);
-      renderLockedLines(ed, runs, pv, es2.para, pv.x);
-      applyDocFonts(es2.para, ed);
-      if (hadFocus && selR) lockedSelSet(ed, selR.start, selR.end);
-      else if (hadFocus) lockedCaretSet(ed, caret);
-      es2.preview = pv;
-      applyLockedGeom(es2, pv);
-      updateGlassSurface(es2, pv, runs);
-      drawOverlay();
-    } finally {
-      inPreviewPass = false;
-    }
+    const hadFocus =
+      ed === document.activeElement || ed.contains(document.activeElement);
+    paintPreview(
+      es2,
+      runs,
+      pv,
+      hadFocus ? lockedSelRange(ed) : null,
+      hadFocus ? lockedCaretGet(ed) : -1
+    );
+    recordEditState(es2);
   });
+}
+
+function paintPreview(es, runs, pv, selR, caret) {
+  const ed = es.editable;
+  inPreviewPass = true;
+  try {
+    renderLockedLines(ed, runs, pv, es.para, pv.x);
+    applyDocFonts(es.para, ed);
+    if (selR) lockedSelSet(ed, selR.start, selR.end);
+    else if (caret >= 0) lockedCaretSet(ed, caret);
+    es.preview = pv;
+    applyLockedGeom(es, pv);
+    updateGlassSurface(es, pv, runs);
+    drawOverlay();
+  } finally {
+    inPreviewPass = false;
+  }
 }
 
 const GLASS_CHECK =
@@ -6318,6 +6673,8 @@ function lockedInsertBreak(es) {
   const ed = es.editable;
   let caret = lockedCaretGet(ed);
   if (caret < 0) return;
+  recordEditState(es);
+  if (es.hist) es.hist.boundary = true;
   unpristine();
   const runs = parseEditor(ed, es.para.runs);
   const out = [];
@@ -6358,6 +6715,8 @@ function lockedInsertBreak(es) {
   applyLockedGeom(es, pv);
   drawOverlay();
   lockedCaretSet(ed, caret + 1);
+  recordEditState(es);
+  if (es.hist) es.hist.boundary = true;
 }
 
 function styleTargetRuns(mutate) {
@@ -6481,6 +6840,7 @@ function changeFormat(mutate) {
     state.selection = { kind: 'para', para: updated };
     if (state.editing) {
       state.editing.para = updated;
+      resetEditHistory(state.editing);
       const ed2 = state.editing.editable;
       ed2.style.textAlign =
         ['left', 'center', 'right', 'justify'][updated.format.align] || 'left';
@@ -8125,6 +8485,7 @@ function findStepScan(needle, dir) {
       state.find = { key, page: idx, i, total: all.length };
       if (para) {
         renderPage();
+        if (pageAtViewCentre() !== idx) scrollToPage(idx);
         state.selection = { kind: 'para', para };
         drawOverlay();
         showFindHighlight(para, hit.start, hit.end);
@@ -8186,6 +8547,7 @@ function replaceAllScan(needle, replacement) {
   state.find = null;
   state.dirty = total > 0;
   renderPage();
+  invalidateStatics();
   updateChrome();
   return total;
 }
@@ -8626,7 +8988,7 @@ function wireBlockClipboard() {
     if (!state.editing && state.textSel?.text) {
       e.clipboardData.setData('text/plain', state.textSel.text);
       e.preventDefault();
-      toast('Selected text copied.');
+      toast(tr('Selected text copied.'));
       return;
     }
     if (state.editing || state.selection?.kind !== 'para') return;
@@ -8644,7 +9006,7 @@ function wireBlockClipboard() {
     e.clipboardData.setData('text/html', runsToHtml(p.runs));
     e.clipboardData.setData('text/plain', p.runs.map((r) => r.text).join(''));
     e.preventDefault();
-    toast('Block copied — paste to duplicate with styles.');
+    toast(tr('Block copied — paste to duplicate with styles.'));
   });
   document.addEventListener('paste', (e) => {
     if (state.editing || !P()?.doc) return;
@@ -8686,7 +9048,7 @@ function wireBlockClipboard() {
       state.selection = { kind: 'para', para: created };
       state.dirty = true;
       refreshAfterMutation();
-      toast('Block pasted.');
+      toast(tr('Block pasted.'));
     } else if (state.undo.length) state.undo.pop();
   });
 }
@@ -8869,7 +9231,7 @@ function drawGuides() {
       (vertical
         ? `left:${coord * state.zoom}px;top:0;width:1px;height:100%;cursor:col-resize;`
         : `top:${(H - coord) * state.zoom}px;left:0;height:1px;width:100%;cursor:row-resize;`);
-    g.title = 'Drag to move, double-click to remove';
+    g.title = tr('Drag to move, double-click to remove');
     g.addEventListener('dblclick', () => {
       const arr = vertical ? state.guides.v : state.guides.h;
       const i = arr.indexOf(coord);
@@ -9013,8 +9375,10 @@ function updateChrome() {
   const has = eng && eng.doc;
   $('save').disabled = !has;
   $('save').classList.toggle('dirty', state.dirty);
-  $('undo').disabled = !state.undo.length;
-  $('redo').disabled = !state.redo.length;
+  const hist = state.editing?.hist;
+  $('undo').disabled = !state.undo.length && !(hist?.i > 0);
+  $('redo').disabled =
+    !state.redo.length && !(hist && hist.i < hist.items.length - 1);
   $('pageLabel').textContent = has
     ? `${eng.pageIndex + 1} / ${eng.pageCount}`
     : '– / –';
@@ -9022,8 +9386,7 @@ function updateChrome() {
   const objSel = state.selection?.kind === 'object';
   const paraSel = state.selection?.kind === 'para';
   const multiSel = state.selection?.kind === 'multi';
-  for (const id of ['rotL', 'rotR'])
-    $(id).hidden = !(objSel || paraSel || multiSel);
+  for (const id of ['rotL', 'rotR']) $(id).hidden = !(objSel || multiSel);
   for (const id of ['flipH', 'flipV', 'front', 'back']) $(id).hidden = !objSel;
   $('replImg').hidden = !(objSel && state.selection.type === OBJ.IMAGE);
   $('extEdit').hidden = !(
@@ -9047,19 +9410,19 @@ function updateChrome() {
   $('del').hidden = !(objSel || paraSel || multiSel);
   const seps = document.querySelectorAll('#contextbar .objsep');
   if (seps[0]) seps[0].hidden = !(objSel && state.selection.type === OBJ.IMAGE);
-  if (seps[1]) seps[1].hidden = !(objSel || paraSel || multiSel);
+  if (seps[1]) seps[1].hidden = !(objSel || multiSel);
   $('alignTools').hidden = !(multiSel && state.selection.items.length >= 2);
 
   let info = '';
   if (multiSel) {
-    info = state.selection.items.length + ' selected';
+    info = state.selection.items.length + tr(' selected');
   } else if (state.selection?.kind === 'object') {
     const t =
       ['', 'Text', 'Path', 'Image', 'Shading', 'Group'][state.selection.type] ||
       'Object';
     info = t + ' object';
   } else if (state.editing?.newGeom) {
-    info = 'New text box';
+    info = tr('New text box');
   }
   $('info').textContent = info;
   syncInspector();
@@ -9105,7 +9468,7 @@ function syncInspector() {
       };
   }
   setSelectValue($('fFamily'), r.family || 'Helvetica');
-  $('fSize').value = (r.size || 12).toFixed(0);
+  $('fSize').value = +(r.size || 12).toFixed(1);
   $('fColor').value = rgbaToHex(r.rgba >>> 0 || 255);
   for (const b of $('fToggles').children) {
     const t = b.dataset.t;
@@ -9149,6 +9512,8 @@ function setSelectValue(sel, val) {
   sel.value = val;
 }
 
+const STYLE_KEYS = { b: 'bold', i: 'italic', u: 'underline' };
+
 function setTool(tool) {
   endEdit(true);
   state.tool = tool;
@@ -9163,7 +9528,16 @@ let zoomFrame = 0;
 let zoomPending = false;
 function setZoom(z) {
   endEdit(true);
+  const stage = $('stage');
+  const before = state.zoom;
+  const cx = stage.scrollLeft + stage.clientWidth / 2;
+  const cy = stage.scrollTop + stage.clientHeight / 2;
   state.zoom = Math.min(6, Math.max(0.2, z));
+  layoutPages();
+  const k = state.zoom / before;
+  stage.scrollLeft = cx * k - stage.clientWidth / 2;
+  if (stage.scrollTop > 0) stage.scrollTop = cy * k - stage.clientHeight / 2;
+  requestStatics();
   if (zoomFrame) {
     zoomPending = true;
     return;
@@ -9206,21 +9580,25 @@ function getDocDescription() {
     pageSize: eng?.doc ? { w: eng.pageWidth, h: eng.pageHeight } : null,
   };
 }
-function fitZoom() {
+function fitZoom(max = Infinity) {
   const stage = $('stage');
   const avail = Math.min(stage.clientWidth - 48, 1400);
-  setZoom(avail / P().pageWidth);
+  setZoom(Math.min(max, avail / P().pageWidth));
 }
-function goToPage(i) {
+function goToPage(i, { scroll = true, sync = false } = {}) {
   const eng = P();
   if (i < 0 || i >= eng.pageCount) return;
   endEdit(true);
   eng.generateContent();
+  if (i !== eng.pageIndex) freezeActivePage();
   eng.loadPage(i);
   state.paragraphs = [];
   state.selection = null;
+  if (sync) refreshModel();
   renderPage();
+  if (scroll) scrollToPage(i);
   updateChrome();
+  if (sync) return;
   setTimeout(() => {
     if (P().pageIndex !== i) return;
     refreshModel();
@@ -9279,7 +9657,9 @@ async function openFile(file, sourceUrl = null, knownBytes) {
     P().open(bytes);
   } catch (e) {
     if (e.passwordRequired) {
-      let pw = prompt('This PDF is password-protected.\nEnter the password:');
+      let pw = prompt(
+        tr('This PDF is password-protected.\nEnter the password:')
+      );
       while (pw != null) {
         try {
           P().open(bytes, pw);
@@ -9289,7 +9669,7 @@ async function openFile(file, sourceUrl = null, knownBytes) {
             toast(e2.message);
             return;
           }
-          pw = prompt('Wrong password. Try again:');
+          pw = prompt(tr('Wrong password. Try again:'));
         }
       }
       if (pw == null) return;
@@ -9328,7 +9708,8 @@ async function openFile(file, sourceUrl = null, knownBytes) {
   $('empty').hidden = true;
   $('pageWrap').hidden = false;
   $('inspector').hidden = false;
-  fitZoom();
+  setupPages();
+  fitZoom(1.35);
   updateChrome();
 }
 
@@ -9339,7 +9720,7 @@ async function saveFile() {
     incremental ? { incremental: true } : undefined
   );
   if (!bytes) {
-    toast('Save failed.');
+    toast(tr('Save failed.'));
     return;
   }
   try {
@@ -9365,7 +9746,7 @@ async function saveFile() {
   state.dirty = false;
   const savedKb = (bytes.length / 1024) | 0;
   if (onSaved) onSaved(savedKb, state.fileName);
-  else toast('Saved ' + savedKb + ' KB');
+  else toast(tr('Saved ') + savedKb + ' KB');
 }
 
 let onSaved = null;
@@ -9448,7 +9829,7 @@ function wireUI() {
       (x) => x.type === 'application/pdf' || /\.pdf$/i.test(x.name)
     );
     if (f) openFile(f);
-    else if (e.dataTransfer?.files?.length) toast('Drop a PDF file.');
+    else if (e.dataTransfer?.files?.length) toast(tr('Drop a PDF file.'));
   });
   $('save').addEventListener('click', saveFile);
   $('undo').addEventListener('click', () => restore(state.undo, state.redo));
@@ -9457,7 +9838,7 @@ function wireUI() {
   $('next').addEventListener('click', () => goToPage(P().pageIndex + 1));
   $('zoomIn').addEventListener('click', () => setZoom(state.zoom * 1.25));
   $('zoomOut').addEventListener('click', () => setZoom(state.zoom / 1.25));
-  $('zoomFit').addEventListener('click', fitZoom);
+  $('zoomFit').addEventListener('click', () => fitZoom());
   for (const b of document.querySelectorAll('[data-tool]')) {
     b.addEventListener('click', () => setTool(b.dataset.tool));
   }
@@ -9518,7 +9899,7 @@ function wireUI() {
       return true;
     }
     if (state.undo.length) state.undo.pop();
-    toast('Image replace failed.');
+    toast(tr('Image replace failed.'));
     return false;
   };
   $('replImg').addEventListener('click', () => $('replImgFile').click());
@@ -9538,7 +9919,7 @@ function wireUI() {
     if (sel?.kind !== 'object' || sel.type !== OBJ.IMAGE) return;
     const mcid = P().objectMcid(sel.handle);
     if (mcid < 0) {
-      toast('This image carries no structure tag.');
+      toast(tr('This image carries no structure tag.'));
       return;
     }
     const current =
@@ -9546,14 +9927,14 @@ function wireUI() {
       P().structAltFor(mcid) ??
       '';
     const text = prompt(
-      'Alternate text for this image (screen readers):',
+      tr('Alternate text for this image (screen readers):'),
       current
     );
     if (text === null) return;
     state.pendingAlt = (state.pendingAlt || []).filter((a) => a.mcid !== mcid);
     state.pendingAlt.push({ mcid, text });
     state.dirty = true;
-    toast('Alt text staged — applies on Save.');
+    toast(tr('Alt text staged — applies on Save.'));
   });
 
   $('extEdit').addEventListener('click', async () => {
@@ -9561,7 +9942,7 @@ function wireUI() {
     if (sel?.kind !== 'object' || sel.type !== OBJ.IMAGE) return;
     const img = P().renderImageObject(sel.handle);
     if (!img) {
-      toast('Could not export this image.');
+      toast(tr('Could not export this image.'));
       return;
     }
     const cv = document.createElement('canvas');
@@ -9588,7 +9969,9 @@ function wireUI() {
     await w.write(blob);
     await w.close();
     let lastSeen = (await fh.getFile()).lastModified;
-    toast('Exported. Edit + save the PNG in any app — changes re-import live.');
+    toast(
+      tr('Exported. Edit + save the PNG in any app — changes re-import live.')
+    );
     if (state.extWatch) clearInterval(state.extWatch);
     const handle = sel.handle;
     state.extWatch = setInterval(async () => {
@@ -9686,7 +10069,7 @@ function wireUI() {
     if (!P()?.doc) return;
     const t = P().pageTextJson();
     if (!t || !t.text) {
-      toast('No text on this page.');
+      toast(tr('No text on this page.'));
       return;
     }
     try {
@@ -9699,7 +10082,7 @@ function wireUI() {
           (furniture ? ` (${furniture} header/footer)` : '')
       );
     } catch {
-      toast('Clipboard permission denied.');
+      toast(tr('Clipboard permission denied.'));
     }
   });
 
@@ -9841,8 +10224,8 @@ function wireUI() {
   $('findDone').addEventListener('click', () => ($('findbar').hidden = true));
   const findReport = (r) => {
     $('findStatus').textContent = r
-      ? `${r.i + 1} of ${r.total} on page ${r.page + 1}: ${r.text}`
-      : 'Not found';
+      ? `${r.i + 1} / ${r.total}, ${tr('page')} ${r.page + 1}`
+      : tr('Not found');
   };
   const findGo = (dir) => {
     const n = $('findText').value;
@@ -9862,14 +10245,14 @@ function wireUI() {
     if (!n) return;
     if (!state.find || state.find.i < 0) findStep(n, 1);
     const done = replaceCurrent(n, $('replText').value);
-    $('findStatus').textContent = done ? 'Replaced 1' : 'Not found';
+    $('findStatus').textContent = done ? tr('Replaced ') + 1 : tr('Not found');
     if (done) findReport(findStep(n, 1));
   });
   $('replAll').addEventListener('click', () => {
     const n = $('findText').value;
     if (!n) return;
     const c = replaceAll(n, $('replText').value);
-    $('findStatus').textContent = 'Replaced ' + c;
+    $('findStatus').textContent = tr('Replaced ') + c;
   });
 
   stagePointHandlers();
@@ -9893,6 +10276,15 @@ function wireUI() {
     ) {
       e.preventDefault();
       restore(state.redo, state.undo);
+    } else if (
+      meta &&
+      !e.shiftKey &&
+      !e.altKey &&
+      state.editing &&
+      STYLE_KEYS[e.key.toLowerCase()]
+    ) {
+      e.preventDefault();
+      toggleStyle(STYLE_KEYS[e.key.toLowerCase()]);
     } else if (meta && e.key.toLowerCase() === 'f') {
       e.preventDefault();
       $('findbar').hidden = false;
@@ -10080,7 +10472,7 @@ function arrangeSel(op) {
 function duplicateSelection() {
   if (state.selection?.kind === 'object') {
     if (state.selection.type !== OBJ.IMAGE) {
-      toast('Duplicate currently supports images and text boxes.');
+      toast(tr('Duplicate currently supports images and text boxes.'));
       return;
     }
     snapshotEdit('duplicate');
@@ -10107,7 +10499,7 @@ function duplicateSelection() {
       refreshAfterMutation();
     } else {
       if (state.undo.length) state.undo.pop();
-      toast("This text block can't be duplicated.");
+      toast(tr("This text block can't be duplicated."));
     }
   }
 }
@@ -10117,7 +10509,9 @@ const localFontMeta = new Map();
 async function loadSystemFonts(silent = false) {
   if (!window.queryLocalFonts) {
     if (!silent)
-      toast('System font access needs Chrome/Edge (Local Font Access API).');
+      toast(
+        tr('System font access needs Chrome/Edge (Local Font Access API).')
+      );
     return;
   }
   try {
@@ -10157,7 +10551,7 @@ async function loadSystemFonts(silent = false) {
     setSelectValue(sel, cur);
     if (!silent) toast(fams.length + ' system font families available');
   } catch (err) {
-    if (!silent) toast('Font access denied: ' + err.message);
+    if (!silent) toast(tr('Font access denied: ') + err.message);
   }
 }
 
@@ -10249,7 +10643,7 @@ async function addImageFromFile(file) {
     state.dirty = true;
     setTool('edit');
     refreshAfterMutation();
-    toast('Image added');
+    toast(tr('Image added'));
   } else if (state.undo.length) state.undo.pop();
 }
 

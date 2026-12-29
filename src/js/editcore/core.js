@@ -798,7 +798,59 @@ export class PdfEngine {
     const json = M.UTF8ToString(ptr);
     M._ec_string_free(ptr);
     this._readPageTransform();
-    return JSON.parse(json).paragraphs;
+    const { paragraphs } = JSON.parse(json);
+    this._anchors = new Map(
+      paragraphs.map((p) => [
+        p.id,
+        { para: p, base: p.firstBaseline, top: p.box?.top, pad: 0, size: null },
+      ])
+    );
+    return paragraphs;
+  }
+
+  // The engine lays a paragraph out from the top of its box, but with a font
+  // ascent that can differ from the one it measured the box with. Re-laying out
+  // even unchanged text then lands a few points off its original baseline, and
+  // further off with each edit. Every preview, live render and commit is
+  // therefore corrected back to the baseline the page really had.
+  _anchor(id) {
+    const a = this._anchors?.get(id);
+    if (!a || !Number.isFinite(a.base) || !Number.isFinite(a.top)) return null;
+    const { para } = a;
+    if (para.rotation || para.vertical || !para.runs?.length) return null;
+    if (a.size === null) {
+      const runs = para.runs.map((run, i) => ({ ...run, sourceIndex: i }));
+      a.size = this._rawPreview(id, runs, para.format)?.lines?.[0]?.size || 0;
+    }
+    return a.size ? a : null;
+  }
+
+  // How far `baseline` is from where a first line of that size belongs.
+  _anchorShift(a, baseline, size) {
+    if (!a || !size) return 0;
+    const shift = baseline - (a.top - (a.top - a.base) * (size / a.size));
+    return Math.abs(shift) > 0.01 && Math.abs(shift) < size ? shift : 0;
+  }
+
+  _firstLine(id, runs, fmt) {
+    return this._rawPreview(id, runs, fmt)?.lines?.[0];
+  }
+
+  // Moves a freshly laid out paragraph back onto its original baseline.
+  _settleAnchor(id, a, out, size) {
+    if (!a || !out?.box) return out;
+    const shift = this._anchorShift(a, out.firstBaseline, size || a.size);
+    out.box.top += a.pad;
+    out.box.h += a.pad + shift;
+    if (shift) {
+      this.M._ec_move_paragraph(this.session, this.page, id, 0, -shift);
+      out.firstBaseline -= shift;
+      for (const line of out.lines || []) line.y -= shift;
+      a.pad += shift;
+    }
+    a.base = out.firstBaseline;
+    a.size = size || a.size;
+    return out;
   }
 
   _readPageTransform() {
@@ -894,6 +946,17 @@ export class PdfEngine {
   }
 
   previewParagraph(id, runs, fmt) {
+    const a = this._anchor(id);
+    const pv = this._rawPreview(id, runs, fmt);
+    if (!a || !pv?.lines?.length) return pv;
+    const shift = this._anchorShift(a, pv.lines[0].baseline, pv.lines[0].size);
+    for (const line of pv.lines) line.baseline -= shift;
+    pv.top += a.pad;
+    pv.height += a.pad + shift;
+    return pv;
+  }
+
+  _rawPreview(id, runs, fmt) {
     const a = this._writeRuns(runs);
     const f = this._writeFmt(fmt);
     const ptr = this.M._ec_preview_paragraph(
@@ -917,6 +980,8 @@ export class PdfEngine {
   }
 
   commitParagraph(id, runs, fmt) {
+    const anchor = this._anchor(id);
+    const size = anchor && this._firstLine(id, runs, fmt)?.size;
     this._pageDirty = true;
     const a = this._writeRuns(runs);
     const f = this._writeFmt(fmt);
@@ -932,11 +997,19 @@ export class PdfEngine {
     );
     this._free(a);
     this.M._free(f);
-    return out;
+    return this._settleAnchor(id, anchor, out, size);
   }
 
   renderParagraphLive(id, runs, fmt, scale, mx, my, mw, mh) {
     const M = this.M;
+    // Start from the committed page each time: consecutive live renders re-anchor
+    // on their own output and creep up the page.
+    this.renderParagraphLiveEnd();
+    const anchor = this._anchor(id);
+    const first = anchor && this._firstLine(id, runs, fmt);
+    const shift = first
+      ? this._anchorShift(anchor, first.baseline, first.size)
+      : 0;
     const a = this._writeRuns(runs);
     const f = this._writeFmt(fmt);
     const wp = M._malloc(8);
@@ -951,7 +1024,7 @@ export class PdfEngine {
       f,
       scale,
       mx,
-      my,
+      my - shift,
       mw,
       mh,
       wp,
@@ -1065,15 +1138,24 @@ export class PdfEngine {
   }
 
   moveParagraph(id, dx, dy) {
+    const a = this._anchor(id);
     this._pageDirty = true;
-    return this.M._ec_move_paragraph(this.session, this.page, id, dx, dy) !== 0;
+    const ok =
+      this.M._ec_move_paragraph(this.session, this.page, id, dx, dy) !== 0;
+    if (ok && a) {
+      a.base += dy;
+      a.top += dy;
+    }
+    return ok;
   }
 
   resizeParagraph(id, width) {
+    const anchor = this._anchor(id);
     this._pageDirty = true;
-    return this._decode(
+    const out = this._decode(
       this.M._ec_resize_paragraph(this.session, this.page, id, width)
     );
+    return this._settleAnchor(id, anchor, out);
   }
 
   historyBeginStep(label) {
@@ -1829,6 +1911,41 @@ export class PdfEngine {
   setObjectFill(handle, r, g, b, a) {
     this._pageDirty = true;
     this.M._FPDFPageObj_SetFillColor(handle, r, g, b, a);
+  }
+
+  pageSizes() {
+    const M = this.M;
+    const ptr = M._malloc(8);
+    const out = [];
+    for (let i = 0; i < this.pageCount; i++) {
+      const ok = M._FPDF_GetPageSizeByIndexF(this.doc, i, ptr);
+      out.push(
+        ok
+          ? { w: M.HEAPF32[ptr >> 2], h: M.HEAPF32[(ptr >> 2) + 1] }
+          : { w: this.pageWidth, h: this.pageHeight }
+      );
+    }
+    M._free(ptr);
+    return out;
+  }
+
+  /** Renders a page other than the active one without switching to it. */
+  renderOtherPage(index, scale) {
+    if (index === this.pageIndex) return this.renderPage(scale);
+    const M = this.M;
+    const cached = this._pageCache?.get(index);
+    const handle = cached || M._FPDF_LoadPage(this.doc, index);
+    if (!handle) return null;
+    const active = [this.page, this.pageWidth, this.pageHeight];
+    try {
+      this.page = handle;
+      this.pageWidth = M._FPDF_GetPageWidthF(handle);
+      this.pageHeight = M._FPDF_GetPageHeightF(handle);
+      return this.renderPage(scale);
+    } finally {
+      [this.page, this.pageWidth, this.pageHeight] = active;
+      if (!cached) M._FPDF_ClosePage(handle);
+    }
   }
 
   renderPage(scale, hideHandles = null) {

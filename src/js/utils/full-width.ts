@@ -3,7 +3,7 @@
 import { getStoredItem } from './safe-storage.js';
 
 export function initFullWidthMode() {
-  const savedFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const savedFullWidth = getStoredItem('fullWidthMode') === 'true';
 
   if (savedFullWidth) {
     applyFullWidthMode(true);

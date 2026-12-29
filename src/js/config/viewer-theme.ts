@@ -1,6 +1,7 @@
 import type { ThemeConfig } from 'bentopdf-viewer';
 
 export const viewerTheme: ThemeConfig = {
+  preference: 'light',
   light: {
     accent: {
       primary: '#6366f1',

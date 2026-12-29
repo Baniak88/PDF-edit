@@ -1,18 +1,18 @@
 body.lp {
-  --lp-bg: #222222;
-  --lp-bg-2: #2a2a2a;
-  --lp-bg-3: #383838;
-  --lp-well: #222222;
-  --lp-line: rgba(255, 255, 255, 0.1);
-  --lp-line-2: rgba(255, 255, 255, 0.2);
-  --lp-text: #f3f3f1;
-  --lp-text-2: #b4b4b0;
-  --lp-dim: #8d8d89;
-  --lp-accent: #6366f1;
-  --lp-accent-hover: #4f46e5;
-  --lp-accent-2: #818cf8;
-  --lp-accent-3: #a5b4fc;
-  --lp-white: #f4f4f1;
+  --lp-bg: var(--canvas);
+  --lp-bg-2: var(--surface);
+  --lp-bg-3: var(--line);
+  --lp-well: var(--canvas);
+  --lp-line: #e3e6ee;
+  --lp-line-2: #cfd4e0;
+  --lp-text: #1b2030;
+  --lp-text-2: var(--ink-3);
+  --lp-dim: var(--ink-4);
+  --lp-accent: #4f46e5;
+  --lp-accent-hover: #4338ca;
+  --lp-accent-2: var(--brand);
+  --lp-accent-3: var(--brand);
+  --lp-white: #1b2030;
   --lp-display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --lp-mono:
     ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -54,7 +54,7 @@ body.lp ::selection {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(34, 34, 34, 0.86);
+  background: rgba(255, 255, 255, 0.86);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--lp-line);
@@ -107,14 +107,14 @@ body.lp ::selection {
 
 .lp-nav-links a:hover {
   color: var(--lp-text);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(27, 32, 48, 0.05);
 }
 
 .lp-nav-fill {
   flex: 1;
   background-image: repeating-linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.045) 0 1px,
+    rgba(27, 32, 48, 0.045) 0 1px,
     transparent 1px 10px
   );
 }
@@ -144,8 +144,8 @@ body.lp ::selection {
 }
 
 .lp-nav-gh:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(27, 32, 48, 0.06);
+  border-color: rgba(27, 32, 48, 0.32);
 }
 
 .lp-nav-gh svg {
@@ -273,8 +273,8 @@ body.lp ::selection {
 }
 
 .lp-pill-btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(27, 32, 48, 0.06);
+  border-color: rgba(27, 32, 48, 0.32);
 }
 
 .lp-btn {
@@ -316,7 +316,7 @@ body.lp ::selection {
 .lp-btn--primary {
   background: var(--lp-accent);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(27, 32, 48, 0.14);
 }
 
 .lp-btn--primary:hover {
@@ -330,8 +330,8 @@ body.lp ::selection {
 }
 
 .lp-btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(27, 32, 48, 0.05);
+  border-color: rgba(27, 32, 48, 0.32);
 }
 
 .lp-btn--ghost svg {
@@ -506,7 +506,7 @@ body.lp ::selection {
   border-radius: 0.18em;
   background: var(--lp-accent);
   color: #fff;
-  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0.2em 0.6em rgba(27, 32, 48, 0.16);
   transform: rotate(-6deg);
 }
 
@@ -559,7 +559,7 @@ body.lp ::selection {
   position: absolute;
   width: 56px;
   height: 56px;
-  background: rgba(255, 255, 255, 0.045);
+  background: rgba(27, 32, 48, 0.045);
 }
 
 .lp-hero-bg i:nth-child(1) {
@@ -606,7 +606,7 @@ body.lp ::selection {
 .lp-hero-bg i:nth-child(9) {
   left: calc(50% - 28px - 56px);
   top: 0;
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(27, 32, 48, 0.025);
 }
 
 .lp-hero-bg i:nth-child(10) {
@@ -866,20 +866,20 @@ body.lp ::selection {
 }
 
 .lp-cell--raised:hover {
-  background-color: #3e3e40;
+  background-color: #e9ebf2;
 }
 
 .lp-cell--hatch {
   background-image: repeating-linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.06) 0 1px,
+    rgba(27, 32, 48, 0.06) 0 1px,
     transparent 1px 10px
   );
 }
 
 .lp-cell--dots {
   background-image: radial-gradient(
-    rgba(255, 255, 255, 0.16) 1px,
+    rgba(27, 32, 48, 0.16) 1px,
     transparent 1.5px
   );
   background-size: 16px 16px;
@@ -1160,7 +1160,7 @@ body.lp ::selection {
 
 .lp-icon-btn:hover {
   color: var(--lp-text);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(27, 32, 48, 0.06);
 }
 
 .lp-icon-btn svg {
@@ -1179,31 +1179,38 @@ body.lp ::selection {
 }
 
 .lp #tool-grid {
-  --tile-fg: #a5b4fc;
+  --tile-fg: #4f46e5;
+  --tile-bg: #eef0ff;
 }
 
 .lp #tool-grid > .is-cat-edit-annotate {
-  --tile-fg: #d6c285;
+  --tile-fg: #a16207;
+  --tile-bg: #fdf4d8;
 }
 
 .lp #tool-grid > .is-cat-convert-to-pdf {
-  --tile-fg: #79c4cb;
+  --tile-fg: #0e7490;
+  --tile-bg: #dff5f8;
 }
 
 .lp #tool-grid > .is-cat-convert-from-pdf {
-  --tile-fg: #b8aade;
+  --tile-fg: #7c3aed;
+  --tile-bg: #f1ebfe;
 }
 
 .lp #tool-grid > .is-cat-organize-manage {
-  --tile-fg: #8dacda;
+  --tile-fg: #1d4ed8;
+  --tile-bg: #e5edfe;
 }
 
 .lp #tool-grid > .is-cat-optimize-repair {
-  --tile-fg: #89cca8;
+  --tile-fg: #15803d;
+  --tile-bg: #e1f6e8;
 }
 
 .lp #tool-grid > .is-cat-secure-pdf {
-  --tile-fg: #dea3a3;
+  --tile-fg: #be3144;
+  --tile-bg: #fde8eb;
 }
 
 .lp .category-group {
@@ -1221,7 +1228,7 @@ body.lp ::selection {
   gap: 14px;
   margin: 0 0 22px;
   padding: 12px 2px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(27, 32, 48, 0.07);
   font-family: var(--lp-display);
   font-size: 20px;
   font-weight: 600;
@@ -1250,7 +1257,7 @@ body.lp ::selection {
   background-color: var(--lp-well);
   background-image: repeating-linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.05) 0 1px,
+    rgba(27, 32, 48, 0.05) 0 1px,
     transparent 1px 10px
   );
 }
@@ -1608,7 +1615,7 @@ body.lp ::selection {
   border-radius: 6px;
   background: var(--lp-bg-3);
   color: var(--lp-text);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 12px 30px -10px rgba(27, 32, 48, 0.16);
 }
 
 .lp #scroll-to-top-btn:hover {
@@ -1799,7 +1806,7 @@ body.lp ::selection {
 }
 
 .lp .lp-cell--raised.lp-stat-link:hover {
-  background-color: #3e3e40;
+  background-color: #e9ebf2;
 }
 
 .lp-stat-link:hover span {
@@ -1828,24 +1835,24 @@ body.lp ::selection {
 }
 
 .lp #shortcuts-modal {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(27, 32, 48, 0.16);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
 .lp #shortcuts-modal > div {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(27, 32, 48, 0.1);
   border-radius: 12px;
-  background: rgb(45, 45, 45);
+  background: var(--surface);
   box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.12),
-    0 24px 60px rgba(0, 0, 0, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.2);
+    0 0 0 0.5px rgba(27, 32, 48, 0.16),
+    0 24px 60px rgba(27, 32, 48, 0.16),
+    0 8px 20px rgba(27, 32, 48, 0.16);
 }
 
 .lp #shortcuts-modal > div > div:first-child {
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(27, 32, 48, 0.06);
 }
 
 .lp #shortcuts-modal h3 {
@@ -1873,7 +1880,7 @@ body.lp ::selection {
 }
 
 .lp #close-shortcuts-modal:hover {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(27, 32, 48, 0.11);
   color: var(--lp-text);
 }
 
@@ -1886,10 +1893,10 @@ body.lp ::selection {
   gap: 4px;
   margin: 14px 20px 0;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(27, 32, 48, 0.06);
+  border-bottom: 1px solid rgba(27, 32, 48, 0.06);
   border-radius: 10px;
-  background: rgb(34, 34, 34);
+  background: var(--canvas);
 }
 
 .lp #shortcuts-tab-btn,
@@ -1931,7 +1938,7 @@ body.lp ::selection {
   height: 38px;
   border: 1px solid var(--lp-line-2);
   border-radius: 8px;
-  background: rgb(34, 34, 34);
+  background: var(--canvas);
   font-size: 13.5px;
   color: var(--lp-text);
   transition:
@@ -1976,17 +1983,17 @@ body.lp ::selection {
 
 .lp #shortcuts-list .shortcut-item {
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(27, 32, 48, 0.06);
   border-radius: 10px;
-  background: rgb(34, 34, 34);
+  background: var(--canvas);
   transition:
     background-color 0.15s,
     border-color 0.15s;
 }
 
 .lp #shortcuts-list .shortcut-item:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(27, 32, 48, 0.11);
+  border-color: rgba(27, 32, 48, 0.06);
 }
 
 .lp #shortcuts-list .shortcut-item i.ph {
@@ -2005,7 +2012,7 @@ body.lp ::selection {
   height: 30px;
   border: 1px solid var(--lp-line-2);
   border-radius: 6px;
-  background: rgb(45, 45, 45);
+  background: var(--surface);
   font-size: 12px;
   color: var(--lp-text);
 }
@@ -2024,9 +2031,9 @@ body.lp ::selection {
 
 .lp #preferences-tab-content .bg-gray-900 {
   padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(27, 32, 48, 0.06);
   border-radius: 10px;
-  background: rgb(34, 34, 34);
+  background: var(--canvas);
 }
 
 .lp #preferences-tab-content .bg-gray-900 label:first-child,
@@ -2042,7 +2049,7 @@ body.lp ::selection {
 }
 
 .lp #preferences-tab-content a.bg-gray-900:hover {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(27, 32, 48, 0.11);
   border-color: rgba(129, 140, 248, 0.4);
 }
 
@@ -2060,7 +2067,7 @@ body.lp ::selection {
 
 .lp #shortcuts-modal > div > div:last-child {
   padding: 14px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(27, 32, 48, 0.06);
   border-radius: 0 0 14px 14px;
   background: transparent;
 }
@@ -2081,7 +2088,7 @@ body.lp ::selection {
 
 .lp #import-shortcuts-btn:hover,
 .lp #export-shortcuts-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(27, 32, 48, 0.08);
   color: var(--lp-text);
 }
 
@@ -2309,4 +2316,72 @@ body.lp ::selection {
   .lp-ad-text b {
     font-size: 14px;
   }
+}
+
+/* ---- Siatka narzędzi: osobne karty z kolorową ikoną ---- */
+.lp #tools-header {
+  margin-bottom: 1.5rem;
+  padding-top: 1rem;
+}
+.lp #grid-view > .mb-8 {
+  margin-bottom: 1.5rem;
+}
+.lp #search-bar {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(27 32 48 / 0.05);
+}
+.lp #search-bar:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px rgb(79 70 229 / 0.14);
+}
+.lp #tool-grid .category-header {
+  border-bottom: 0;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+.lp #tool-grid:not(.compact-mode) .category-tools,
+.lp #tool-grid:not(.compact-mode) #search-results {
+  gap: 14px;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.lp #tool-grid:not(.compact-mode) .category-group.collapsed .category-tools {
+  overflow: hidden;
+}
+.lp #tool-grid:not(.compact-mode) .tool-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(27 32 48 / 0.04);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.lp #tool-grid:not(.compact-mode) .tool-card:hover,
+.lp #tool-grid:not(.compact-mode) .tool-tile:hover .tool-card {
+  background: #fff;
+  border-color: #b9bff0;
+  box-shadow: 0 10px 24px -12px rgb(27 32 48 / 0.28);
+  transform: translateY(-2px);
+}
+.lp #tool-grid:not(.compact-mode) .tool-card > svg,
+.lp #tool-grid:not(.compact-mode) .tool-card > i.ph {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  margin: 0 0 12px;
+  border-radius: 12px;
+  background: var(--tile-bg, #eef0ff);
+  color: var(--tile-fg, #4f46e5);
+  font-size: 24px;
+  line-height: 1;
 }

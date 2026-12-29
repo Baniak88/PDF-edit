@@ -120,7 +120,7 @@ function resetState() {
   }
 
   const toolUploader = document.getElementById('tool-uploader');
-  const isFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const isFullWidth = getStoredItem('fullWidthMode') === 'true';
   if (toolUploader && !isFullWidth) {
     toolUploader.classList.remove('max-w-6xl');
     toolUploader.classList.add('max-w-2xl');
@@ -184,7 +184,7 @@ async function setupFormViewer() {
 
   const toolUploader = document.getElementById('tool-uploader');
   // Default to true if not set
-  const isFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  const isFullWidth = getStoredItem('fullWidthMode') === 'true';
   if (toolUploader && !isFullWidth) {
     toolUploader.classList.remove('max-w-2xl');
     toolUploader.classList.add('max-w-6xl');
