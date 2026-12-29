@@ -6,6 +6,7 @@ const devBust = '';
 
 import { applyType3LeftoverSurgery } from './type3surgery.js';
 import { probePdfBytes } from './shadingsurgery.js';
+import { splitSegments } from './split-paragraph.js';
 import { needsFontEmbedding } from '../utils/freetext-script';
 import { substituteFontBytes } from './substitute-fonts.js';
 
@@ -1152,6 +1153,51 @@ export class PdfEngine {
     return this._decode(
       this.M._ec_duplicate_paragraph(this.session, this.page, id, dx, dy)
     );
+  }
+
+  /** Replaces a paragraph with one per line and column, all left in place. */
+  splitParagraph(para) {
+    const segments = splitSegments(para);
+    if (segments.length < 2) return null;
+    const fmt = { ...para.format, align: 0, firstIndent: 0, hangIndent: 0 };
+    // `cx` holds where each character of a line starts.
+    const laidOut = this._rawPreview(
+      para.id,
+      para.runs.map((r, i) => ({ ...r, sourceIndex: i })),
+      para.format
+    )?.lines;
+    const sameLines = laidOut?.length === para.lines.length;
+    const spots = segments.map(({ line, index, at }) => {
+      const cx = sameLines ? laidOut[index].cx : null;
+      return { x: line.x + (cx?.[at] ?? 0), y: line.y, known: !at || !!cx };
+    });
+    if (!spots.every((s) => s.known)) return null;
+    const ids = [para.id];
+    for (let i = 1; i < segments.length; i++) {
+      const copy = this.duplicateParagraph(para.id, 0, 0);
+      if (!copy) {
+        ids.slice(1).forEach((id) => this.deleteParagraph(id));
+        return null;
+      }
+      ids.push(copy.id);
+    }
+    return ids.map((id, i) => {
+      const { runs } = segments[i];
+      const cx = this._rawPreview(id, runs, fmt)?.lines?.[0]?.cx;
+      let out = this.commitParagraph(id, runs, fmt);
+      if (cx?.length) out = this.resizeParagraph(id, cx.at(-1) + 1) || out;
+      const line = out?.lines?.[0];
+      if (!line) return out;
+      const dx = spots[i].x - line.x;
+      const dy = spots[i].y - line.y;
+      this.moveParagraph(id, dx, dy);
+      return {
+        ...out,
+        box: { ...out.box, x: out.box.x + dx, top: out.box.top + dy },
+        firstBaseline: out.firstBaseline + dy,
+        lines: out.lines.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy })),
+      };
+    });
   }
 
   cloneMarker(srcId, dstId) {

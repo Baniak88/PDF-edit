@@ -13,6 +13,7 @@ window.addEventListener('unhandledrejection', (e) => {
     'UNHANDLED: ' +
     ((e.reason && (e.reason.stack || e.reason.message)) || e.reason);
 });
+import { canSplit } from './split-paragraph.js';
 import { tr } from './messages.js';
 import { PdfEngine, OBJ } from './core.js';
 import { loadSubstituteFonts } from './substitute-fonts.js';
@@ -9533,6 +9534,7 @@ function updateChrome() {
   for (const id of ['dupe']) $(id).hidden = !(objSel || paraSel);
   for (const id of ['qBold', 'qItalic', 'qSmaller', 'qBigger', 'qSep'])
     $(id).hidden = !paraSel;
+  $('qSplit').hidden = !(paraSel && canSplit(state.selection.para));
   $('del').hidden = !(objSel || paraSel || multiSel);
   const seps = document.querySelectorAll('#contextbar .objsep');
   if (seps[0]) seps[0].hidden = !(objSel && state.selection.type === OBJ.IMAGE);
@@ -10182,11 +10184,29 @@ function wireUI() {
         s.size = Math.max(1, Math.round((parseFloat(s.size) + step) * 2) / 2);
       })
     );
+  $('qSplit').querySelector('span').textContent = tr('Split');
+  $('qSplit').title = tr('Split into separate lines and columns');
   $('moreFormat').querySelector('span').textContent = tr('More options');
   $('moreFormat').addEventListener('click', () => {
     const open = $('advFormat').hidden;
     $('advFormat').hidden = !open;
     $('moreFormat').setAttribute('aria-expanded', String(open));
+  });
+  $('qSplit').addEventListener('click', () => {
+    settleEditorForParaOp();
+    const para = state.selection?.kind === 'para' && state.selection.para;
+    if (!canSplit(para)) return;
+    snapshotEdit('split text', para);
+    const parts = P().splitParagraph(para);
+    if (!parts?.every(Boolean)) {
+      state.undo.pop();
+      return;
+    }
+    replaceParagraph(para.id, null);
+    state.paragraphs.push(...parts);
+    state.selection = null;
+    state.dirty = true;
+    refreshAfterMutation();
   });
   $('qBold').addEventListener('click', () => toggleStyle('bold'));
   $('qItalic').addEventListener('click', () => toggleStyle('italic'));

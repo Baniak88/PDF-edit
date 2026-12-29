@@ -16,6 +16,9 @@ const PL = {
   'Always available': 'Zawsze dostępne',
   'On this device': 'Na tym urządzeniu',
   'No system fonts available.': 'Brak dostępu do czcionek systemowych.',
+  Split: 'Rozdziel',
+  'Split into separate lines and columns':
+    'Rozdziel na osobne wiersze i kolumny',
   'More options': 'Więcej opcji',
   'This PDF is password-protected.\nEnter the password:':
     'Ten plik PDF jest chroniony hasłem.\nPodaj hasło:',

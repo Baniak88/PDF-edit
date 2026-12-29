@@ -2650,3 +2650,9 @@
 #text-editor-app #moreFormat[aria-expanded='true'] .ph {
   transform: rotate(180deg);
 }
+
+#text-editor-app #contextbar #qSplit:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
