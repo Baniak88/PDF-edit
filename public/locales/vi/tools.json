@@ -172,7 +172,9 @@
     "tipNextPage": "Trang sau",
     "tipDocumentProperties": "Thuộc tính tài liệu",
     "tipHideBar": "Ẩn thanh",
-    "tipShowBar": "Hiện thanh"
+    "tipShowBar": "Hiện thanh",
+    "fitPage": "Vừa trang",
+    "fitWidth": "Vừa chiều rộng"
   },
   "jpgToPdf": {
     "name": "JPG sang PDF",

@@ -7,6 +7,7 @@ const devBust = '';
 import { applyType3LeftoverSurgery } from './type3surgery.js';
 import { probePdfBytes } from './shadingsurgery.js';
 import { needsFontEmbedding } from '../utils/freetext-script';
+import { substituteFontBytes } from './substitute-fonts.js';
 
 const RUN_SIZE = 60;
 const FMT_SIZE = 36;
@@ -380,6 +381,7 @@ export class PdfEngine {
     return M.addFunction(
       (ctx, familyPtr, bold, italic, cps, n, outData, outSize) => {
         let fam = M.UTF8ToString(familyPtr);
+        const described = fam;
         fam = fam.replace(/ (serif|mono)$/, '');
         const want = [];
         for (let i = 0; i < n; i++) want.push(M.HEAPU32[(cps >> 2) + i]);
@@ -398,9 +400,15 @@ export class PdfEngine {
           if (bytes) break;
         }
         if (!bytes) bytes = normLookup(fam, styleKey, want);
+        if (!bytes) {
+          const b = substituteFontBytes(described, styleKey);
+          if (b && (!want.length || sfntCovers(b, want))) bytes = b;
+        }
         if (
           !bytes &&
-          want.some((cp) => needsFontEmbedding(String.fromCodePoint(cp)))
+          want.some(
+            (cp) => cp > 0x7e || needsFontEmbedding(String.fromCodePoint(cp))
+          )
         ) {
           for (const b of PdfEngine.fallbackFonts.values()) {
             if (b && b.length && sfntCovers(b, want)) {

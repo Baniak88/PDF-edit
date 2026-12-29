@@ -15,6 +15,7 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 import { tr } from './messages.js';
 import { PdfEngine, OBJ } from './core.js';
+import { loadSubstituteFonts } from './substitute-fonts.js';
 import { applyTagSurgery } from './tagsurgery.js';
 import { pageHasPatternFill, protectPatternArtwork } from './shadingsurgery.js';
 import {
@@ -3158,6 +3159,7 @@ function wirePages(stage) {
     'scroll',
     () => {
       if (!P()?.doc) return;
+      placeContextbar();
       const seen = pageAtViewCentre();
       if (seen >= 0)
         $('pageLabel').textContent = `${seen + 1} / ${pages.slots.length}`;
@@ -3242,6 +3244,13 @@ function refreshModel() {
   state.paragraphs = P().buildModel();
   if (scanningPages) return;
   refreshPageExtras();
+  prepareFonts(state.paragraphs.flatMap((p) => p.runs.map((r) => r.family)));
+}
+
+function prepareFonts(families) {
+  return loadSubstituteFonts(['Arial', ...families]).then((fresh) => {
+    if (fresh) schedulePreview();
+  });
 }
 
 function refreshPageExtras() {
@@ -4264,6 +4273,16 @@ function openEditor(spec, caret) {
         e.preventDefault();
         return;
       }
+    }
+    if (
+      e.key === 'Backspace' &&
+      !e.repeat &&
+      state.editing?.para &&
+      !ed.textContent.replace(/[\u200B\n]/g, '')
+    ) {
+      e.preventDefault();
+      $('del').click();
+      return;
     }
     if (
       (e.key === 'Home' || e.key === 'End') &&
@@ -5483,7 +5502,13 @@ function schedulePreview() {
     }
     const ed = es2.editable;
     const runs = parseEditor(ed, es2.para.runs);
-    if (!runs.length) return;
+    if (!runs.length) {
+      es2.glassLines = null;
+      es2.glassCanvas?.remove();
+      es2.glassCanvas = null;
+      recordEditState(es2);
+      return;
+    }
     const pv = P().previewParagraph(
       es2.para.id,
       runsToInput(runs),
@@ -6191,7 +6216,13 @@ function endEdit(commit) {
       }
     } else {
       const runs = parseEditor(e.editable, e.para.runs);
-      if (runs.length && runsDiffer(runs, e.para.runs)) {
+      if (!runs.some((r) => r.text.trim() || r.atomic) && !e.composing) {
+        snapshotEdit('delete text', e.para);
+        P().deleteParagraph(e.para.id);
+        replaceParagraph(e.para.id, null);
+        state.selection = null;
+        state.dirty = true;
+      } else if (runs.length && runsDiffer(runs, e.para.runs)) {
         if (window.__sanctityProbe)
           (window.__sanctityWhy ||= []).push(runsDiffer.why);
         snapshotEdit('edit text', e.para);
@@ -6201,7 +6232,7 @@ function endEdit(commit) {
         const updated = P().commitParagraph(e.para.id, runs, e.para.format);
         if (updated) {
           replaceParagraph(e.para.id, updated);
-          cascadeParagraphGrowth(updated, prevBottomEdit);
+          cascadeParagraphGrowth(updated, prevBottomEdit, e.para);
           state.selection = { kind: 'para', para: updated };
           state.dirty = true;
           if (!e.para.sharesObjects && !e.para.unwrapsForms) {
@@ -6348,10 +6379,16 @@ function runsDiffer(a, b) {
   return false;
 }
 
-function cascadeParagraphGrowth(updated, prevBottom) {
+function cascadeParagraphGrowth(updated, prevBottom, prev) {
   if (!updated?.box || !(prevBottom > -1e29)) return;
-  const newBottom = updated.box.top - updated.box.h;
-  const delta = prevBottom - newBottom;
+  // Box heights wobble with font metrics; only a moved last line is real growth.
+  const lastLine = (p) => p?.lines?.[p.lines.length - 1]?.y;
+  const from = lastLine(prev);
+  const to = lastLine(updated);
+  const delta =
+    Number.isFinite(from) && Number.isFinite(to)
+      ? from - to
+      : prevBottom - (updated.box.top - updated.box.h);
   if (!(Math.abs(delta) > 0.5)) return;
   const L = updated.box.x;
   const R = updated.box.x + updated.box.w;
@@ -6836,7 +6873,7 @@ function changeFormat(mutate) {
   const updated = P().commitParagraph(para.id, safe, fmt);
   if (updated) {
     replaceParagraph(updated.id, updated);
-    cascadeParagraphGrowth(updated, prevBottomFmt);
+    cascadeParagraphGrowth(updated, prevBottomFmt, para);
     state.selection = { kind: 'para', para: updated };
     if (state.editing) {
       state.editing.para = updated;
@@ -7412,6 +7449,8 @@ function stagePointHandlers() {
         t.closest?.('#toolbar') ||
         t.closest?.('#findbar') ||
         t.closest?.('#contextbar') ||
+        t.closest?.('#viewbar') ||
+        t.closest?.('.ecmenu') ||
         t.closest?.('.dockpanel') ||
         t.closest?.('.dockrail') ||
         t.closest?.('.dsheet') ||
@@ -9407,6 +9446,8 @@ function updateChrome() {
     $('pStrokeColor').value = rgbaToHex(st.strokeRgba >>> 0 || 255);
   }
   for (const id of ['dupe']) $(id).hidden = !(objSel || paraSel);
+  for (const id of ['qBold', 'qItalic', 'qSmaller', 'qBigger', 'qSep'])
+    $(id).hidden = !paraSel;
   $('del').hidden = !(objSel || paraSel || multiSel);
   const seps = document.querySelectorAll('#contextbar .objsep');
   if (seps[0]) seps[0].hidden = !(objSel && state.selection.type === OBJ.IMAGE);
@@ -9426,6 +9467,42 @@ function updateChrome() {
   }
   $('info').textContent = info;
   syncInspector();
+  placeContextbar();
+}
+
+// Keeps the quick actions right next to whatever is being edited.
+function placeContextbar() {
+  const bar = $('contextbar');
+  const main = $('main').getBoundingClientRect();
+  const stage = $('stage').getBoundingClientRect();
+  let box = null;
+  for (const el of $('overlay').querySelectorAll(
+    '.edit-chrome, .sel-para, .obj-box, .multi-box'
+  )) {
+    const r = el.getBoundingClientRect();
+    box = box
+      ? {
+          left: Math.min(box.left, r.left),
+          top: Math.min(box.top, r.top),
+          bottom: Math.max(box.bottom, r.bottom),
+        }
+      : r;
+  }
+  const { offsetWidth: w, offsetHeight: h } = bar;
+  if (!box || !w) return;
+  const gap = 12;
+  const above = box.top - h - gap;
+  const below = box.bottom + gap;
+  const min = stage.top + 6;
+  const max = stage.bottom - h - 6;
+  const top = above >= min ? above : below <= max ? below : min;
+  bar.style.visibility =
+    box.bottom < stage.top || box.top > stage.bottom ? 'hidden' : '';
+  bar.style.top = Math.min(max, top) - main.top + 'px';
+  bar.style.left =
+    Math.max(stage.left + 6, Math.min(stage.right - w - 20, box.left)) -
+    main.left +
+    'px';
 }
 
 function syncInspector() {
@@ -9527,6 +9604,8 @@ function setTool(tool) {
 let zoomFrame = 0;
 let zoomPending = false;
 function setZoom(z) {
+  const es = state.editing;
+  const caret = es?.locked ? lockedCaretGet(es.editable) : -1;
   endEdit(true);
   const stage = $('stage');
   const before = state.zoom;
@@ -9544,6 +9623,11 @@ function setZoom(z) {
   }
   renderPage();
   updateChrome();
+  // Carry on typing where the zoom interrupted.
+  if (caret >= 0 && state.selection?.kind === 'para') {
+    openEditor({ para: state.selection.para });
+    if (state.editing?.locked) lockedCaretSet(state.editing.editable, caret);
+  }
   zoomFrame = requestAnimationFrame(() => {
     zoomFrame = 0;
     if (!zoomPending) return;
@@ -9990,6 +10074,17 @@ function wireUI() {
   $('pStrokeW').addEventListener('change', () => applyPathStroke());
   $('front').addEventListener('click', () => arrangeSel('front'));
   $('back').addEventListener('click', () => arrangeSel('back'));
+  for (const [id, step] of [
+    ['qSmaller', -1],
+    ['qBigger', 1],
+  ])
+    $(id).addEventListener('click', () =>
+      styleTargetRuns((s) => {
+        s.size = Math.max(1, Math.round((parseFloat(s.size) + step) * 2) / 2);
+      })
+    );
+  $('qBold').addEventListener('click', () => toggleStyle('bold'));
+  $('qItalic').addEventListener('click', () => toggleStyle('italic'));
   $('dupe').addEventListener('click', () => {
     settleEditorForParaOp();
     duplicateSelection();
@@ -10030,7 +10125,7 @@ function wireUI() {
 
   $('fFamily').addEventListener('change', async (e) => {
     const fam = e.target.value;
-    await ensureLocalFontBytes(fam);
+    await Promise.all([ensureLocalFontBytes(fam), prepareFonts([fam])]);
     styleTargetRuns((s) => {
       s.family = fam;
     });

@@ -172,7 +172,9 @@
     "tipNextPage": "صفحهٔ بعدی",
     "tipDocumentProperties": "ویژگی‌های سند",
     "tipHideBar": "پنهان کردن نوار",
-    "tipShowBar": "نمایش نوار"
+    "tipShowBar": "نمایش نوار",
+    "fitPage": "اندازه صفحه",
+    "fitWidth": "اندازه عرض"
   },
   "jpgToPdf": {
     "name": "JPG به PDF",

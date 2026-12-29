@@ -172,7 +172,9 @@
     "tipNextPage": "الصفحة التالية",
     "tipDocumentProperties": "خصائص المستند",
     "tipHideBar": "إخفاء الشريط",
-    "tipShowBar": "إظهار الشريط"
+    "tipShowBar": "إظهار الشريط",
+    "fitPage": "ملاءمة الصفحة",
+    "fitWidth": "ملاءمة العرض"
   },
   "jpgToPdf": {
     "name": "JPG إلى PDF",

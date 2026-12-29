@@ -867,6 +867,43 @@
               <i class="ph ph-arrow-line-down"></i>
             </button>
             <button
+              id="qBold"
+              class="btn icon objbtn"
+              hidden
+              title="Bold"
+              data-i18n-title="tools:editPdfText.tipBold"
+            >
+              <i class="ph ph-text-b"></i>
+            </button>
+            <button
+              id="qItalic"
+              class="btn icon objbtn"
+              hidden
+              title="Italic"
+              data-i18n-title="tools:editPdfText.tipItalic"
+            >
+              <i class="ph ph-text-italic"></i>
+            </button>
+            <button
+              id="qSmaller"
+              class="btn icon objbtn"
+              hidden
+              title="Font size"
+              data-i18n-title="tools:editPdfText.tipFontSize"
+            >
+              A−
+            </button>
+            <button
+              id="qBigger"
+              class="btn icon objbtn"
+              hidden
+              title="Font size"
+              data-i18n-title="tools:editPdfText.tipFontSize"
+            >
+              A+
+            </button>
+            <span id="qSep" class="sep" hidden></span>
+            <button
               id="dupe"
               class="btn icon objbtn"
               hidden
@@ -877,12 +914,13 @@
             </button>
             <button
               id="del"
-              class="btn icon objbtn"
+              class="btn objbtn"
               hidden
               title="Delete"
               data-i18n-title="tools:editPdfText.tipDelete"
             >
               <i class="ph ph-trash"></i>
+              <span data-i18n="tools:editPdfText.tipDelete">Delete</span>
             </button>
           </div>
           <div id="alignTools" class="segmented" hidden>

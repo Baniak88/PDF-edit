@@ -172,7 +172,9 @@
     "tipNextPage": "Volgende pagina",
     "tipDocumentProperties": "Documenteigenschappen",
     "tipHideBar": "Balk verbergen",
-    "tipShowBar": "Balk tonen"
+    "tipShowBar": "Balk tonen",
+    "fitPage": "Passend op pagina",
+    "fitWidth": "Passend op breedte"
   },
   "jpgToPdf": {
     "name": "JPG naar PDF",

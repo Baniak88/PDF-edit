@@ -172,7 +172,9 @@
     "tipNextPage": "Næste side",
     "tipDocumentProperties": "Dokumentegenskaber",
     "tipHideBar": "Skjul bjælke",
-    "tipShowBar": "Vis bjælke"
+    "tipShowBar": "Vis bjælke",
+    "fitPage": "Tilpas til side",
+    "fitWidth": "Tilpas til bredde"
   },
   "jpgToPdf": {
     "name": "JPG til PDF",

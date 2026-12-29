@@ -172,7 +172,9 @@
     "tipNextPage": "Nächste Seite",
     "tipDocumentProperties": "Dokumenteigenschaften",
     "tipHideBar": "Leiste ausblenden",
-    "tipShowBar": "Leiste einblenden"
+    "tipShowBar": "Leiste einblenden",
+    "fitPage": "An Seite anpassen",
+    "fitWidth": "An Breite anpassen"
   },
   "jpgToPdf": {
     "name": "JPG zu PDF",

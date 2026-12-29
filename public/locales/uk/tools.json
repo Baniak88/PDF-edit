@@ -172,7 +172,9 @@
     "tipNextPage": "Наступна сторінка",
     "tipDocumentProperties": "Властивості документа",
     "tipHideBar": "Сховати панель",
-    "tipShowBar": "Показати панель"
+    "tipShowBar": "Показати панель",
+    "fitPage": "За розміром сторінки",
+    "fitWidth": "За шириною"
   },
   "jpgToPdf": {
     "name": "JPG у PDF",

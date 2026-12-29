@@ -172,7 +172,9 @@
     "tipNextPage": "下一頁",
     "tipDocumentProperties": "文件屬性",
     "tipHideBar": "隱藏工具列",
-    "tipShowBar": "顯示工具列"
+    "tipShowBar": "顯示工具列",
+    "fitPage": "符合頁面",
+    "fitWidth": "符合寬度"
   },
   "jpgToPdf": {
     "name": "JPG 轉 PDF",

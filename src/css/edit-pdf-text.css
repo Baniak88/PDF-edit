@@ -1095,7 +1095,7 @@
   z-index: 40;
   min-width: 170px;
   padding: 6px;
-  background: #262f3f;
+  background: var(--ecpanel);
   border: 1px solid var(--ecline);
   border-radius: 12px;
   box-shadow: 0 14px 40px rgba(27, 32, 48, 0.18);
@@ -1340,7 +1340,7 @@
   min-width: 180px;
   padding: 4px;
   border-radius: 10px;
-  background: #232b3a;
+  background: var(--ecpanel);
 }
 #text-editor-app .ecmenu hr {
   border: none;
@@ -1430,9 +1430,6 @@
     box-shadow: 0 12px 30px rgba(27, 32, 48, 0.18);
   }
   #contextbar {
-    left: 50% !important;
-    transform: translateX(-50%);
-    top: 8px;
     max-width: calc(100% - 12px);
     flex-wrap: wrap;
     justify-content: center;
@@ -1515,7 +1512,7 @@
 }
 
 #text-editor-app {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @media (max-width: 768px) {
@@ -1526,8 +1523,7 @@
     border-bottom: none;
     border-top: 1px solid var(--ecline);
     border-radius: 16px 16px 0 0;
-    background: #2a2a2a;
-    background: var(--ecpanel, #2a2a2a);
+    background: var(--ecpanel);
     box-shadow: 0 -12px 30px rgba(27, 32, 48, 0.18);
     z-index: 27;
     padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
@@ -2482,24 +2478,69 @@
   opacity: 1;
   transition-delay: 0s;
 }
-#text-editor-app .edit-chrome .para-handle {
+#text-editor-app :is(.edit-chrome, .sel-chrome) .para-handle {
   width: 8px;
   height: 18px;
   margin-top: -4px;
   border-radius: 4px;
 }
-#text-editor-app .edit-chrome .para-handle[data-ewrap='w'] {
+#text-editor-app
+  :is(.edit-chrome, .sel-chrome)
+  .para-handle:is([data-ewrap='w'], [data-phandle='w']) {
   margin-left: -4px;
 }
-#text-editor-app .edit-chrome .para-handle[data-ewrap='e'] {
+#text-editor-app
+  :is(.edit-chrome, .sel-chrome)
+  .para-handle:is([data-ewrap='e'], [data-phandle='e']) {
   margin-left: 6px;
 }
 #text-editor-app #contextbar {
-  top: auto;
-  bottom: 14px;
-  padding: 5px;
-  border-radius: 13px;
-  box-shadow: 0 10px 30px -8px rgb(27 32 48 / 0.35);
+  transform: none;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px -8px rgb(27 32 48 / 0.35);
+}
+#text-editor-app #contextbar .btn {
+  height: 34px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#text-editor-app #contextbar #del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c81e1e;
+}
+#text-editor-app #contextbar #del[hidden] {
+  display: none;
+}
+#text-editor-app #contextbar #del:hover {
+  background: #fdecec;
+}
+/* Zaznaczone pole wygląda tak samo jak edytowane, z oddechem wokół tekstu. */
+#text-editor-app .sel-para {
+  border: 0;
+  border-radius: 3px;
+  outline: 1.5px solid var(--ecaccent);
+  outline-offset: 4px;
+}
+#text-editor-app .sel-chrome .rot-handle,
+#text-editor-app .sel-chrome .rot-stem {
+  opacity: 0;
+  transition: opacity 0.15s 0.3s;
+}
+#text-editor-app .sel-chrome:hover .rot-handle,
+#text-editor-app .sel-chrome:hover .rot-stem {
+  opacity: 1;
+  transition-delay: 0s;
+}
+#text-editor-app .ecmenu {
+  box-shadow: 0 14px 36px -10px rgb(27 32 48 / 0.35);
+}
+#text-editor-app .ecmenu-item:hover {
+  background: var(--ecpanel2);
 }
 #text-editor-app #contextbar .btn {
   border-color: transparent;
@@ -2541,4 +2582,11 @@
   #text-editor-app .dnavbtn.dgo {
     color: #fff;
   }
+}
+#text-editor-app .chk input[type='checkbox'] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ecaccent);
+  background: #fff;
 }

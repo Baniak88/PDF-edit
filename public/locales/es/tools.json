@@ -172,7 +172,9 @@
     "tipNextPage": "Página siguiente",
     "tipDocumentProperties": "Propiedades del documento",
     "tipHideBar": "Ocultar barra",
-    "tipShowBar": "Mostrar barra"
+    "tipShowBar": "Mostrar barra",
+    "fitPage": "Ajustar a la página",
+    "fitWidth": "Ajustar al ancho"
   },
   "jpgToPdf": {
     "name": "JPG a PDF",

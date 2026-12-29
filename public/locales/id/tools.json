@@ -172,7 +172,9 @@
     "tipNextPage": "Halaman berikutnya",
     "tipDocumentProperties": "Properti dokumen",
     "tipHideBar": "Sembunyikan bilah",
-    "tipShowBar": "Tampilkan bilah"
+    "tipShowBar": "Tampilkan bilah",
+    "fitPage": "Sesuaikan Halaman",
+    "fitWidth": "Sesuaikan Lebar"
   },
   "jpgToPdf": {
     "name": "JPG ke PDF",

@@ -172,7 +172,9 @@
     "tipNextPage": "Nästa sida",
     "tipDocumentProperties": "Dokumentegenskaper",
     "tipHideBar": "Dölj fältet",
-    "tipShowBar": "Visa fältet"
+    "tipShowBar": "Visa fältet",
+    "fitPage": "Anpassa till sida",
+    "fitWidth": "Anpassa till bredd"
   },
   "jpgToPdf": {
     "name": "JPG till PDF",

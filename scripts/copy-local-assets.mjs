@@ -18,6 +18,18 @@ const FILES = [
     '@embedpdf/fonts-latin/fonts/NotoSans-Regular.ttf',
     'fonts/NotoSans-Regular.ttf',
   ],
+  ...['Arimo', 'Tinos', 'Cousine', 'Carlito', 'Caladea'].map((name) => [
+    `@expo-google-fonts/${name.toLowerCase()}/LICENSE_FONT`,
+    `fonts/${name}/LICENSE.txt`,
+  ]),
+  ...['Arimo', 'Tinos', 'Cousine', 'Carlito', 'Caladea'].flatMap((name) =>
+    ['400Regular', '400Regular_Italic', '700Bold', '700Bold_Italic'].map(
+      (style) => [
+        `@expo-google-fonts/${name.toLowerCase()}/${style}/${name}_${style}.ttf`,
+        `fonts/${name}/${name}_${style}.ttf`,
+      ]
+    )
+  ),
 ];
 
 rmSync(out, { recursive: true, force: true });

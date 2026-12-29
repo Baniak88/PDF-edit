@@ -221,16 +221,21 @@ function setupZoomMenu() {
     }
     menu.appendChild(document.createElement('hr'));
     menu.appendChild(
-      zoomRow('Fit to Page', false, 'ph-arrows-out', () => {
+      zoomRow(t('tools:editPdfText.fitPage'), false, 'ph-arrows-out', () => {
         fitPage();
         menu.remove();
       })
     );
     menu.appendChild(
-      zoomRow('Fit to Width', false, 'ph-arrows-out-line-horizontal', () => {
-        document.getElementById('zoomFit')?.click();
-        menu.remove();
-      })
+      zoomRow(
+        t('tools:editPdfText.fitWidth'),
+        false,
+        'ph-arrows-out-line-horizontal',
+        () => {
+          document.getElementById('zoomFit')?.click();
+          menu.remove();
+        }
+      )
     );
     menu.appendChild(document.createElement('hr'));
     const form = document.createElement('form');

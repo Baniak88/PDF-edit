@@ -172,7 +172,9 @@
     "tipNextPage": "Ďalšia strana",
     "tipDocumentProperties": "Vlastnosti dokumentu",
     "tipHideBar": "Skryť panel",
-    "tipShowBar": "Zobraziť panel"
+    "tipShowBar": "Zobraziť panel",
+    "fitPage": "Prispôsobiť strane",
+    "fitWidth": "Prispôsobiť šírke"
   },
   "jpgToPdf": {
     "name": "JPG do PDF",

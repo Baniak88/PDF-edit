@@ -172,7 +172,9 @@
     "tipNextPage": "次のページ",
     "tipDocumentProperties": "ドキュメントのプロパティ",
     "tipHideBar": "バーを隠す",
-    "tipShowBar": "バーを表示"
+    "tipShowBar": "バーを表示",
+    "fitPage": "ページに合わせる",
+    "fitWidth": "幅に合わせる"
   },
   "jpgToPdf": {
     "name": "JPGからPDF",

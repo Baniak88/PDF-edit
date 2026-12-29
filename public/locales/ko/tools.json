@@ -172,7 +172,9 @@
     "tipNextPage": "다음 페이지",
     "tipDocumentProperties": "문서 속성",
     "tipHideBar": "막대 숨기기",
-    "tipShowBar": "막대 표시"
+    "tipShowBar": "막대 표시",
+    "fitPage": "페이지에 맞추기",
+    "fitWidth": "너비에 맞추기"
   },
   "jpgToPdf": {
     "name": "JPG를 PDF로",

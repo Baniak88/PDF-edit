@@ -172,7 +172,9 @@
     "tipNextPage": "Sonraki sayfa",
     "tipDocumentProperties": "Belge özellikleri",
     "tipHideBar": "Çubuğu gizle",
-    "tipShowBar": "Çubuğu göster"
+    "tipShowBar": "Çubuğu göster",
+    "fitPage": "Sayfaya sığdır",
+    "fitWidth": "Genişliğe sığdır"
   },
   "jpgToPdf": {
     "name": "JPG'den PDF'ye",

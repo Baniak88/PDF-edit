@@ -1269,7 +1269,9 @@
     "tipNextPage": "Następna strona",
     "tipDocumentProperties": "Właściwości dokumentu",
     "tipHideBar": "Ukryj pasek",
-    "tipShowBar": "Pokaż pasek"
+    "tipShowBar": "Pokaż pasek",
+    "fitPage": "Dopasuj do strony",
+    "fitWidth": "Dopasuj do szerokości"
   },
   "duplexCollate": {
     "name": "Sortowanie skanu dwustronnego",
