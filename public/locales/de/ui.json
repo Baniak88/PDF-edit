@@ -1648,5 +1648,6 @@
   "Modified date": "Änderungsdatum",
   "Size": "Größe",
   "Ascending": "Aufsteigend",
-  "Descending": "Absteigend"
+  "Descending": "Absteigend",
+  "The download stopped. Check your connection and retry.": "Der Download wurde unterbrochen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
 }

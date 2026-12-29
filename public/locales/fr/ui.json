@@ -1648,5 +1648,6 @@
   "Modified date": "Date de modification",
   "Size": "Taille",
   "Ascending": "Croissant",
-  "Descending": "Décroissant"
+  "Descending": "Décroissant",
+  "The download stopped. Check your connection and retry.": "Le téléchargement s’est arrêté. Vérifiez votre connexion et réessayez."
 }

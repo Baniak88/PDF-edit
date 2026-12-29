@@ -1648,5 +1648,6 @@
   "Modified date": "수정한 날짜",
   "Size": "크기",
   "Ascending": "오름차순",
-  "Descending": "내림차순"
+  "Descending": "내림차순",
+  "The download stopped. Check your connection and retry.": "다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요."
 }

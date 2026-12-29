@@ -105,6 +105,12 @@ export const showLoader = (text = t('common.loading'), progress?: number) => {
   }
 };
 
+/** Moves the bar of a loader that is already on screen; `null` removes it. */
+export const updateLoaderProgress = (progress: number | null) => {
+  if (!dom.loaderModal || dom.loaderModal.classList.contains('hidden')) return;
+  showLoader(dom.loaderText?.textContent ?? '', progress ?? undefined);
+};
+
 export const hideLoader = () => {
   if (dom.loaderModal) dom.loaderModal.classList.add('hidden');
 };

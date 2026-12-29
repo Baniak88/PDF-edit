@@ -5,7 +5,7 @@
  * Version: 1.1.0
  */
 
-const CACHE_VERSION = 'bentopdf-v13';
+const CACHE_VERSION = 'bentopdf-v14';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
 const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
@@ -101,10 +101,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isLocal && url.pathname.includes('/locales/')) {
+  // Images keep their names between releases, so a cached copy can be outdated.
+  if (
+    isLocal &&
+    (url.pathname.includes('/locales/') || url.pathname.includes('/images/'))
+  ) {
     event.respondWith(networkFirstStrategy(event.request));
   } else if (shouldCache(url.pathname, isCDN)) {
-    event.respondWith(cacheFirstStrategyWithDedup(event.request, isCDN));
+    event.respondWith(cacheFirstStrategyWithDedup(event, isCDN));
   } else if (
     isLocal &&
     (url.pathname.endsWith('.html') ||
@@ -121,7 +125,8 @@ self.addEventListener('fetch', (event) => {
  * Cache-first strategy with deduplication
  * Ensures we only cache CDN OR local version, never both
  */
-async function cacheFirstStrategyWithDedup(request, isCDN) {
+async function cacheFirstStrategyWithDedup(event, isCDN) {
+  const { request } = event;
   const url = new URL(request.url);
   const fileName = url.pathname.split('/').pop();
 
@@ -141,20 +146,12 @@ async function cacheFirstStrategyWithDedup(request, isCDN) {
       networkResponse.status === 200 &&
       !networkResponse.redirected
     ) {
-      const clone = networkResponse.clone();
-      const buffer = await clone.arrayBuffer();
-      if (buffer.byteLength > 0) {
-        const cache = await caches.open(CACHE_NAME);
-        await removeDuplicateCache(cache, fileName, isCDN);
-        await cache.put(
-          request,
-          new Response(buffer, {
-            status: networkResponse.status,
-            statusText: networkResponse.statusText,
-            headers: networkResponse.headers,
-          })
-        );
-      }
+      // Store in the background so the page gets the bytes as they arrive.
+      event.waitUntil(
+        storeInCache(request, networkResponse.clone(), fileName, isCDN).catch(
+          () => {}
+        )
+      );
     }
 
     return networkResponse;
@@ -204,6 +201,21 @@ async function cacheFirstStrategyWithDedup(request, isCDN) {
     }
     throw error;
   }
+}
+
+async function storeInCache(request, response, fileName, isCDN) {
+  const buffer = await response.arrayBuffer();
+  if (buffer.byteLength === 0) return;
+  const cache = await caches.open(CACHE_NAME);
+  await removeDuplicateCache(cache, fileName, isCDN);
+  await cache.put(
+    request,
+    new Response(buffer, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    })
+  );
 }
 
 async function findCachedFile(requestUrl) {

@@ -1648,5 +1648,6 @@
   "Modified date": "Değiştirilme tarihi",
   "Size": "Boyut",
   "Ascending": "Artan",
-  "Descending": "Azalan"
+  "Descending": "Azalan",
+  "The download stopped. Check your connection and retry.": "İndirme durdu. Bağlantınızı kontrol edip yeniden deneyin."
 }

@@ -1648,5 +1648,6 @@
   "Modified date": "Дата зміни",
   "Size": "Розмір",
   "Ascending": "За зростанням",
-  "Descending": "За спаданням"
+  "Descending": "За спаданням",
+  "The download stopped. Check your connection and retry.": "Завантаження зупинилося. Перевірте з’єднання та повторіть спробу."
 }

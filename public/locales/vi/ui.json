@@ -1648,5 +1648,6 @@
   "Modified date": "Ngày sửa đổi",
   "Size": "Kích thước",
   "Ascending": "Tăng dần",
-  "Descending": "Giảm dần"
+  "Descending": "Giảm dần",
+  "The download stopped. Check your connection and retry.": "Quá trình tải xuống đã dừng. Hãy kiểm tra kết nối và thử lại."
 }

@@ -1648,5 +1648,6 @@
   "Modified date": "修改日期",
   "Size": "大小",
   "Ascending": "遞增",
-  "Descending": "遞減"
+  "Descending": "遞減",
+  "The download stopped. Check your connection and retry.": "下載已停止。請檢查網路連線後再試一次。"
 }

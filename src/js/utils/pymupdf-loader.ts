@@ -7,6 +7,11 @@ import type {
 } from '@/types';
 
 import { trText } from '../i18n/i18n.js';
+import { updateLoaderProgress } from '../ui.js';
+import { trackDownloads } from './download-progress.js';
+
+// Unpacked size of everything the engine downloads.
+const ENGINE_BYTES = 56_100_000;
 
 let cachedPyMuPDF: PyMuPDFInstance | null = null;
 let loadPromise: Promise<PyMuPDFInstance> | null = null;
@@ -60,6 +65,10 @@ export async function loadPyMuPDF(): Promise<PyMuPDFInstance> {
       ? pymupdfUrl
       : `${pymupdfUrl}/`;
 
+    const downloads = trackDownloads(`${normalizedPymupdf}assets/`, (bytes) =>
+      // The last few percent are left for starting the engine.
+      updateLoaderProgress(Math.min(95, (bytes / ENGINE_BYTES) * 95))
+    );
     try {
       const wrapperUrl = `${normalizedPymupdf}dist/index.js`;
       const module = await import(/* @vite-ignore */ wrapperUrl);
@@ -70,14 +79,15 @@ export async function loadPyMuPDF(): Promise<PyMuPDFInstance> {
         );
       }
 
-      cachedPyMuPDF = new module.PyMuPDF({
+      const engine: PyMuPDFInstance = new module.PyMuPDF({
         assetPath: `${normalizedPymupdf}assets/`,
       });
 
-      await cachedPyMuPDF.load();
+      await Promise.race([engine.load(), downloads.stalled]);
+      cachedPyMuPDF = engine;
 
       console.log('[PyMuPDF Loader] Successfully loaded from CDN');
-      return cachedPyMuPDF;
+      return engine;
     } catch (error: unknown) {
       loadPromise = null;
       const msg = error instanceof Error ? error.message : String(error);
@@ -87,6 +97,9 @@ export async function loadPyMuPDF(): Promise<PyMuPDFInstance> {
           cause: error,
         }
       );
+    } finally {
+      downloads.stop();
+      updateLoaderProgress(null);
     }
   })();
 

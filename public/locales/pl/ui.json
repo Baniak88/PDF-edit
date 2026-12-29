@@ -1648,5 +1648,6 @@
   "Modified date": "Data modyfikacji",
   "Size": "Rozmiar",
   "Ascending": "Rosnąco",
-  "Descending": "Malejąco"
+  "Descending": "Malejąco",
+  "The download stopped. Check your connection and retry.": "Pobieranie stanęło. Sprawdź połączenie i spróbuj ponownie."
 }

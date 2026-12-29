@@ -198,6 +198,9 @@ onPageReady(() => {
           f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
       );
       state.files = [...state.files, ...pdfFiles];
+      // The engine is a big download: start while the user is still deciding.
+      // A failure is reported when they press Convert, which tries again.
+      if (pdfFiles.length > 0) loadPyMuPDF().catch(() => {});
       updateUI();
     }
   };

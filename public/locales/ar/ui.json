@@ -1648,5 +1648,6 @@
   "Modified date": "تاريخ التعديل",
   "Size": "الحجم",
   "Ascending": "تصاعدي",
-  "Descending": "تنازلي"
+  "Descending": "تنازلي",
+  "The download stopped. Check your connection and retry.": "توقف التنزيل. تحقق من اتصالك وحاول مرة أخرى."
 }

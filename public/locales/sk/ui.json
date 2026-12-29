@@ -1648,5 +1648,6 @@
   "Modified date": "Dátum úpravy",
   "Size": "Veľkosť",
   "Ascending": "Vzostupne",
-  "Descending": "Zostupne"
+  "Descending": "Zostupne",
+  "The download stopped. Check your connection and retry.": "Sťahovanie sa zastavilo. Skontrolujte pripojenie a skúste to znova."
 }

@@ -1648,5 +1648,6 @@
   "Modified date": "Data de modificació",
   "Size": "Mida",
   "Ascending": "Ascendent",
-  "Descending": "Descendent"
+  "Descending": "Descendent",
+  "The download stopped. Check your connection and retry.": "La baixada s’ha aturat. Comproveu la connexió i torneu-ho a provar."
 }

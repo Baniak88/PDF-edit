@@ -1648,5 +1648,6 @@
   "Modified date": "更新日時",
   "Size": "サイズ",
   "Ascending": "昇順",
-  "Descending": "降順"
+  "Descending": "降順",
+  "The download stopped. Check your connection and retry.": "ダウンロードが停止しました。接続を確認して、もう一度お試しください。"
 }

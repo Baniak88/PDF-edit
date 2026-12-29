@@ -1648,5 +1648,6 @@
   "Modified date": "Дата изменения",
   "Size": "Размер",
   "Ascending": "По возрастанию",
-  "Descending": "По убыванию"
+  "Descending": "По убыванию",
+  "The download stopped. Check your connection and retry.": "Загрузка остановилась. Проверьте соединение и повторите попытку."
 }
