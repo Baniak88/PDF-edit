@@ -138,7 +138,7 @@ const init = async () => {
         (divider as HTMLElement).style.display = 'none';
       });
 
-      const brandName = __BRAND_NAME__ || 'BentoPDF';
+      const brandName = __BRAND_NAME__ || 'PDF Edit';
       document.title = trText('{{brandName}} - {{title}}', {
         brandName,
         title: t('simpleMode.title'),

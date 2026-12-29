@@ -107,7 +107,7 @@ function escapedMath(state: StateInline, silent: boolean): boolean {
   return false;
 }
 
-const DEFAULT_MARKDOWN = `# Welcome to BentoPDF Markdown Editor
+const DEFAULT_MARKDOWN = `# Welcome to PDF Edit Markdown Editor
 
 This is a **live preview** markdown editor with full plugin support.
 
@@ -203,12 +203,12 @@ graph TD
 \`\`\`mermaid
 sequenceDiagram
     participant User
-    participant BentoPDF
+    participant App as PDF Edit
     participant Server
-    User->>BentoPDF: Upload PDF
-    BentoPDF->>BentoPDF: Process locally
-    BentoPDF-->>User: Download result
-    Note over BentoPDF: No server needed!
+    User->>App: Upload PDF
+    App->>App: Process locally
+    App-->>User: Download result
+    Note over App: No server needed!
 \`\`\`
 
 ### Pie Chart
@@ -276,7 +276,7 @@ erDiagram
 
 \`\`\`mermaid
 mindmap
-    root((BentoPDF))
+    root((PDF Edit))
         Convert
             Word to PDF
             Excel to PDF

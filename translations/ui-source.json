@@ -186,7 +186,7 @@
     ],
     "fileCount": 1
   },
-  "A new version of BentoPDF is available. Reload to update?": {
+  "A new version of PDF Edit is available. Reload to update?": {
     "files": [
       "sw-register.ts"
     ],
@@ -8834,7 +8834,7 @@
     ],
     "fileCount": 1
   },
-  "This BentoPDF build only bundles OCR data for {{availableText}}.": {
+  "This PDF Edit build only bundles OCR data for {{availableText}}.": {
     "files": [
       "utils/tesseract-language-availability.ts"
     ],
@@ -9815,7 +9815,7 @@
     ],
     "fileCount": 1
   },
-  "Your redactions are applied to the pages, but this file is encrypted, so BentoPDF can't also remove copies of the redacted text from its properties, bookmarks, and attachments. For a full cleanup, redact an unencrypted copy and add a password afterwards with Protect PDF. Download anyway?": {
+  "Your redactions are applied to the pages, but this file is encrypted, so PDF Edit can't also remove copies of the redacted text from its properties, bookmarks, and attachments. For a full cleanup, redact an unencrypted copy and add a password afterwards with Protect PDF. Download anyway?": {
     "files": [
       "logic/edit-pdf-page.ts"
     ],

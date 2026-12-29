@@ -15,6 +15,7 @@ import { createHash } from 'crypto';
 // Można ją nadpisać zmiennymi środowiskowymi, np. SIMPLE_MODE=false.
 process.env.SIMPLE_MODE ??= 'true';
 process.env.VITE_DEFAULT_LANGUAGE ||= 'pl';
+process.env.VITE_BRAND_NAME ||= 'PDF Edit';
 
 function engineVersion(): string {
   try {
@@ -690,10 +691,9 @@ export default defineConfig(({ command }) => {
     (command === 'serve' || process.env.INCLUDE_DOCS === 'true')
       ? '/docs/'
       : 'https://www.bentopdf.com/docs';
-  const showAds =
-    ['bentopdf.com', 'www.bentopdf.com'].includes(
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ''
-    );
+  const showAds = ['bentopdf.com', 'www.bentopdf.com'].includes(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ''
+  );
 
   if (USE_CDN) {
     console.log('[Vite] Using CDN for WASM files (with local fallback)');
